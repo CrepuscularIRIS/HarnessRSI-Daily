@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VISE：没有验证器时，工具的实现就是反馈源</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1500px 1700px;margin:0}
+*{box-sizing:border-size}
+*{box-sizing:border-box}
+:root{--paper:#f6f2ea;--ink:#1e2229;--muted:#6a707b;--card:#ffffff;--line:#dcd5c6;
+ --src:#2f6b4f;--src-bg:#e4efe8;--src-deep:#1f4a36;
+ --cmp:#8a5a12;--cmp-bg:#f6ead6;--cmp-deep:#5e3c08;
+ --warn:#a63d3d;--warn-bg:#f6e3e3;--warn-deep:#6e2424;
+ --blue:#3b5f86;--blue-bg:#e3ebf4;--blue-deep:#24405f}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1500px;height:1700px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:42px 50px 48px}
+p{margin:0}
+.head{margin-bottom:12px}
+.kicker{font-size:14px;letter-spacing:3px;color:var(--src-deep);font-weight:bold}
+h1{font-size:44px;line-height:1.2;margin:8px 0 8px;letter-spacing:-1px;font-weight:bold}
+h1 em{font-style:normal;color:var(--src-deep);background:linear-gradient(transparent 60%,var(--src-bg) 60%)}
+.lead{font-size:17px;color:#464b56;line-height:1.58}
+.lead b{color:var(--ink)}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:var(--src-deep);color:#eef4f0;border-radius:14px;padding:12px 16px;margin:4px 0 14px}
+.stat .c b{display:block;font-size:24px;color:#fff;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .c b i{font-style:normal;color:#a9dcc4}
+.stat .c span{font-size:11.5px;color:#c7d6cf;line-height:1.35;display:block;margin-top:2px}
+.body{display:grid;grid-template-columns:0.96fr 1.04fr;gap:16px;flex:1;min-height:0;margin-bottom:14px}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.panel h2{font-size:19px;margin:0 0 2px;color:var(--ink)}
+.panel h2 small{font-size:12px;color:var(--muted);font-weight:normal;margin-left:8px;letter-spacing:1px}
+.panel .sub{font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:8px}
+/* funnel */
+.funnel{flex:1;justify-content:space-between}
+.stage{position:relative;background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 0;display:grid;grid-template-columns:54px 1fr;gap:0}
+.stage::before{content:"";position:absolute;left:0;top:0;bottom:0;background:var(--src);border-radius:12px 0 0 12px}
+.stage:nth-child(1)::before{width:28px}.stage:nth-child(3)::before{width:22px}.stage:nth-child(5)::before{width:16px}.stage:nth-child(7)::before{width:10px}
+.stage .w{font-size:13px;color:var(--muted);text-align:center;align-self:center;padding-left:10px}
+.stage h3{font-size:15.5px;margin:0 0 3px;color:var(--src-deep)}
+.stage p{font-size:12.8px;line-height:1.5;color:#3b4250}
+.stage p b{color:var(--ink)}
+.stage code{font-size:11.5px;background:#efeadf;padding:1px 5px;border-radius:4px;color:#4a3b22}
+.chev{text-align:center;color:var(--src);font-size:15px;line-height:1;margin:-3px 0}
+/* sources */
+.srcs{display:flex;flex-direction:column;gap:7px;margin-top:2px}
+.src{display:grid;grid-template-columns:150px 1fr 120px;gap:10px;align-items:center;font-size:12.5px;background:#fbfaf7;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.src.hl{background:var(--src-bg);border-color:var(--src)}
+.src .nm{color:var(--ink);font-weight:bold}
+.src .nm span{display:block;font-weight:normal;font-size:11px;color:var(--muted)}
+.src .tr{height:18px;position:relative;background:repeating-linear-gradient(90deg,#ece6da 0 1px,transparent 1px 25%)}
+.src .zero{position:absolute;top:-3px;bottom:-3px;left:20%;width:1.5px;background:#9aa0a8}
+.src .rg{position:absolute;top:3px;height:12px;border-radius:4px;background:var(--cmp)}
+.src.hl .rg{background:var(--src)}
+.src .pt{position:absolute;top:2px;width:12px;height:12px;border-radius:50%;background:var(--warn);transform:translateX(-6px)}
+.src .fx{color:var(--cmp-deep);font-variant-numeric:tabular-nums;text-align:right}
+.src.hl .fx{color:var(--src-deep);font-weight:bold}
+.axis{display:grid;grid-template-columns:150px 1fr 120px;gap:10px;font-size:10.5px;color:var(--muted);margin-top:-2px}
+.axis .sc{position:relative;height:14px}
+.axis .sc span{position:absolute;transform:translateX(-50%)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kv{background:#fbfaf7;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.kv h4{margin:0 0 4px;font-size:13.5px;color:var(--cmp-deep)}
+.kv p{font-size:12.3px;line-height:1.5;color:#3b4250}
+.kv b{color:var(--ink)}
+.mini{display:flex;align-items:flex-end;gap:6px;height:58px;margin-top:4px}
+.mini .b{flex:1;background:var(--cmp-bg);border-top:3px solid var(--cmp);position:relative;border-radius:3px 3px 0 0}
+.mini .b.t{background:var(--src-bg);border-top-color:var(--src)}
+.mini .b span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:11px;color:var(--ink)}
+.mini .b i{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--muted);font-style:normal}
+.foot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;height:232px}
+.foot .panel h2{font-size:16.5px}
+.foot .rev{background:var(--warn-bg);border-color:#e2c3c3}
+.foot .rev h2{color:var(--warn-deep)}
+.foot .rev p{font-size:12.4px;line-height:1.52;color:#4a3a3a}
+.foot .rev b{color:var(--ink)}
+.lim{display:flex;flex-direction:column;gap:4px;justify-content:center;flex:1}
+.lim .li{display:grid;grid-template-columns:12px 1fr;gap:7px;font-size:12.2px;line-height:1.47;color:#3b4250}
+.lim .li i{color:var(--warn);font-style:normal}
+.lim .li b{color:var(--ink)}
+.note{font-size:10.8px;color:var(--muted);margin-top:6px;line-height:1.45}
+</style></head><body><main>
+<div class="head">
+ <div class="kicker">SELECTION-023 · HARNESSRSI DAILY · 2611.32480</div>
+ <h1>没有验证器时，<em>工具的实现</em>就是技能修订的反馈源</h1>
+ <p class="lead">技能自演化靠反馈说"哪条指令缺了、错了、怎么改"，但<b>任务特定验证器不总在手边</b>。VISE 换一个信号源：从工具源码抽取能力、输入要求、使用条件与输出格式，对照任务请求与执行轨迹找出指引里缺失或冲突的步骤，给出<b>关联到实现与使用条件</b>的 SKILL.md 编辑——作为四种现有演化方法的追加修订阶段，不用任何验证器判断。</p>
+</div>
+<div class="stat">
+ <div class="c"><b>+9.14<i>–</i>13.35</b><span>相对 No-verifier 的 P@1 增益，pp，四种演化方法全部为正</span></div>
+ <div class="c"><b>+12.36<i>–</i>18.29</b><span>三次执行全成功的任务占比，pp</span></div>
+ <div class="c"><b>46.35<i>→</i>61.37%</b><span>冻结后迁到 233 个任务变体（区间 46.35–49.36 → 61.37–66.52）</span></div>
+ <div class="c"><b>4 + 3</b><span>被追加的演化方法数 + 对照的验证器反馈条件数</span></div>
+</div>
+
+<div class="body">
+ <div class="col">
+  <div class="panel funnel">
+   <h2>scripts-first：四段把源码变成修订<small>§4 图 3 · 脚本不动，只改 SKILL.md 指引</small></h2>
+   <div class="stage"><div class="w">宽</div><div><h3>① 构建任务接地的工具</h3><p>给定任务请求 <b>r</b>：复用合适实现或生成缺失脚本，得脚本集 <b>S</b>；再由 S 与 r 生成初始指引 <b>G</b>——如何准备输入、如何安排调用、如何把中间输出接到下一步。</p></div></div>
+   <div class="chev">▼</div>
+   <div class="stage"><div class="w">抽取</div><div><h3>② 抽取操作知识 K</h3><p>LLM 读<b>完整源码</b>（有解析支持时附定义/参数/调用/条件分支的语法索引），整理成 workflow 级记录 〈能力, 适用条件, 有序步骤, 实现约束, 源码引用〉。模型标出文件与行范围，VISE <b>核对位置并附上代码</b>。例：物体计数记录 = 图像与模板输入 + 匹配/去重参数 + 从打印输出取计数。</p></div></div>
+   <div class="chev">▼</div>
+   <div class="stage"><div class="w">对齐</div><div><h3>③ 构造工作流接地的反馈</h3><p>以 <b>r</b> 与历史执行轨迹为上下文，对照 K 与 G：指引是否规定了必要操作、反映使用条件、在实现受限处给出替代步骤。组织成对齐记录（任务要求 / 现有指令 / 支撑知识 / 缺口）；需改的出反馈项——问题、建议改动、<b>何时适用</b>、引用；更正项引出冲突原文。</p></div></div>
+   <div class="chev">▼</div>
+   <div class="stage"><div class="w">窄</div><div><h3>④ 定向修订指引</h3><p>每条编辑 = 原文段落 ↔ 替换指令 + 所回应的反馈项；检查原文在 G 中<b>唯一匹配</b>且编辑互不重叠；应用替换得 <b>G′</b>，脚本不变；修订后的技能<b>冻结</b>后再进下游执行与评估。</p></div></div>
+   <p class="note">案例（§6.3，SkillLearnBench 视频计数）：原执行在 CSV 已建好后才对单帧调用计数器；修订后的指引把计数器放进"帧–模板"循环、解析打印计数并汇总进 CSV——反馈补的是"怎么调用、怎么用输出"。</p>
+  </div>
+ </div>
+
+ <div class="col">
+  <div class="panel" style="flex:1.15">
+   <h2>反馈从哪来：五种条件对同一批演化方法<small>§5.2 Table 2 · 总体 P@1 相对 No-verifier，pp</small></h2>
+   <div class="srcs">
+    <div class="src"><div class="nm">No-verifier<span>请求 + 脚本 + 指引 + 轨迹</span></div><div class="tr"><div class="zero"></div></div><div class="fx">基线 0</div></div>
+    <div class="src"><div class="nm">Binary<span>加 PASS/FAIL 判定</span></div><div class="tr"><div class="zero"></div><div class="pt" style="left:14%"></div></div><div class="fx">让 Self-Refine 下降</div></div>
+    <div class="src"><div class="nm">Report<span>再加测试失败报告</span></div><div class="tr"><div class="zero"></div><div class="rg" style="left:30%;width:16.6%"></div></div><div class="fx">+2.37 – 8.38</div></div>
+    <div class="src"><div class="nm">Diagnostic<span>判定 + 评估元数据 + 失败轨迹</span></div><div class="tr"><div class="zero"></div></div><div class="fx">两法升 · 两法降</div></div>
+    <div class="src hl"><div class="nm">VISE<span>源码抽取的操作知识 ↔ 指引对齐</span></div><div class="tr"><div class="zero"></div><div class="rg" style="left:48.3%;width:11.6%"></div></div><div class="fx">+9.14 – 13.35</div></div>
+   </div>
+   <div class="axis"><span></span><div class="sc"><span style="left:0%">−10</span><span style="left:20%">0</span><span style="left:40%">+5</span><span style="left:60%">+10</span><span style="left:80%">+15</span><span style="left:100%">+20</span></div><span></span></div>
+   <p class="sub" style="margin-top:8px">对照三种验证器反馈：VISE 的 P@1 与"三次全成功"均更高（超最佳验证器条件 P@1 <b>0.76–9.16</b>、全成功 <b>3.62–16.10</b>，后者每种方法差距都更大）；P@3（至少成功一次）排序因方法而异——VISE 在 TraceEvo、SkillLearn 上最高；SkillLearn/SkillRevise 的原生流程 P@1 与全成功更高而 VISE P@3 更高。</p>
+  </div>
+  <div class="duo">
+   <div class="panel">
+    <h2 style="font-size:16.5px">谁在受益：从"偶尔对"到"次次对"<small>§6.2 图 6</small></h2>
+    <div class="mini">
+     <div class="b" style="height:64%"><span>29.1–32.2%</span><i>No-verifier</i></div>
+     <div class="b t" style="height:44%"><span>20.3–22.3%</span><i>VISE</i></div>
+    </div>
+    <p class="sub" style="margin-top:18px">只成功 1–2 次的任务占比下降。SkillLearn 公共任务集上 VISE 与 Report 的 P@3 同为 61.58%，但"至少成功一次"里三次全成功占 <b>67.0% vs 40.4%</b>——相同的任务覆盖藏着不同的重复成功模式。</p>
+   </div>
+   <div class="panel">
+    <h2 style="font-size:16.5px">组件对照（60 任务 · TraceEvo）<small>§6.4 Table 3</small></h2>
+    <div class="kv"><h4>去"工作流修订"</h4><p>P@1 与全成功下降，P@3 不变；至少成功一次的任务平均成功次数 <b>1.93 → 2.26</b>：P@1 的提升来自更多重复成功而非更广覆盖。</p></div>
+    <div class="kv" style="margin-top:6px"><h4>直接"源码 + 轨迹"改写 vs 结构化反馈</h4><p>至少解出 <b>46 vs 36</b> 个任务；去"工作流对齐"后 P@1 优势缩小、一次成功任务更多。</p></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="foot">
+ <div class="panel rev">
+  <h2>反转与边界（作者如实报告）</h2>
+  <p>SkillLearnBench 软件工程类：<b>Report +5.9–21.6 反超 VISE</b>（VISE 变化上限 3.9%，下限在缓存中被剥离）——验证器失败报告在此更有用。Productivity Tools 上 Diagnostic 让 SkillRevise <b>−21.6</b>，VISE +3.9–15.7。§3 另示：执行分低 ≠ 技能收益小（CoEvoSkills 52.44→46.44，相对 No-skill 收益 10.24/9.96）；总体相近可掩盖受益任务互换（Self-Refine 两次各 50 题满分，9 题丢 9 题得）；改输入表示/实例/耦合需求可削弱或反转技能收益。</p>
+ </div>
+ <div class="panel">
+  <h2>设置与限制</h2>
+  <div class="lim">
+   <div class="li"><i>·</i><span>SkillsBench + SkillLearnBench；<b>GPT-5.5 同时</b>做技能演化与下游执行（单模型）。</span></div>
+   <div class="li"><i>·</i><span>冻结后每任务 3 次下游执行、基准原生验证器评分；P@1 / P@3 / 三次全成功按任务等权汇总。</span></div>
+   <div class="li"><i>·</i><span>闭源/远程 API 工具只有调用逻辑可见，底层操作信息有限（作者 Limitations）；源码抽取的额外 token 成本未报；RQ3 为单案例。</span></div>
+   <div class="li"><i>·</i><span>缓存为节选：§2、Table 2/3 数值与附录不在本地；海报只引正文可定位的数。</span></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>读法</h2>
+  <div class="lim">
+   <div class="li"><i>·</i><span>VISE 不是替代验证器，而是<b>验证器缺席时的备用信号</b>：它的信号来自"实现允许什么"，验证器的信号来自"结果对不对"。</span></div>
+   <div class="li"><i>·</i><span>增益在各任务类别间不均匀：数学/OR 与 Utilities/Other 上 VISE 全胜四种方法；软件工程上报告式反馈更强。</span></div>
+   <div class="li"><i>·</i><span>修订后技能不进一步改动即迁到变体仍升，但<b>耦合需求变体始终最低</b>——源码告诉不了"需求之间怎么一致"。</span></div>
+  </div>
+ </div>
+</div>
+</main></body></html>
