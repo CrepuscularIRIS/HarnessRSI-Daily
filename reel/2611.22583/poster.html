@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evolution Under Fire：攻击也在演化——效用约束下的安全 harness 树搜索</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1800px 1350px;margin:0}
+*{box-sizing:border-box}
+:root{--bg:#262a2e;--ink:#f1ede6;--muted:#a9a79f;--card:#2f343a;--card2:#373d44;--line:#4a5058;
+ --amber:#f2b65a;--amber-bg:rgba(242,182,90,.14);--amber-deep:#ffd79a;
+ --coral:#ef8f6c;--coral-bg:rgba(239,143,108,.15);
+ --teal:#6fd1c0;--teal-bg:rgba(111,209,192,.14);--teal-deep:#bdf0e6;
+ --blue:#8fb7f2}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1800px;height:1350px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:40px 50px 44px}
+p{margin:0}
+.head{margin-bottom:8px}
+.kicker{font-size:13px;letter-spacing:3px;color:var(--amber);font-weight:bold}
+h1{font-size:38px;line-height:1.22;margin:6px 0 6px;letter-spacing:-1px;font-weight:bold}
+h1 em{font-style:normal;color:var(--amber-deep);background:linear-gradient(transparent 64%,rgba(242,182,90,.26) 64%)}
+.lead{font-size:15px;color:#cfcbc3;line-height:1.55}
+.lead b{color:#fff}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:linear-gradient(90deg,#4a3a22,#33403f);border:1px solid #6b5533;border-radius:14px;padding:11px 16px;margin:6px 0 12px}
+.stat .c b{display:block;font-size:24px;color:#fff;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .c b i{font-style:normal;color:var(--amber)}
+.stat .c b.warn{color:var(--coral)}
+.stat .c span{font-size:11.3px;color:#cfc8bc;line-height:1.35;display:block;margin-top:2px}
+.relay{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr;gap:0;align-items:stretch;height:142px;margin-bottom:12px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column}
+.stage h3{margin:0 0 3px;font-size:15.5px;color:#fff}
+.stage h3 i{font-style:normal;color:var(--amber);margin-right:6px}
+.stage p{font-size:12px;line-height:1.5;color:#cfcbc3}
+.stage p b{color:#fff}
+.stage.k1{border-color:#6b5533}.stage.k2{border-color:#5a7d78}.stage.k3{border-color:#6b5533;background:linear-gradient(180deg,#3a3a35,#2f343a)}
+.arrow{display:flex;align-items:center;justify-content:center;color:var(--amber);font-size:22px}
+.body{display:grid;grid-template-columns:1.15fr 0.85fr;gap:14px;flex:1;min-height:0;margin-bottom:12px}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.panel h2{font-size:17px;margin:0 0 2px;color:#fff}
+.panel h2 small{font-size:11px;color:var(--muted);font-weight:normal;margin-left:8px;letter-spacing:1px}
+.panel .sub{font-size:11.8px;color:var(--muted);line-height:1.5;margin-bottom:6px}
+.panel p.t{font-size:12.2px;line-height:1.52;color:#cfcbc3}
+.panel p.t b{color:#fff}
+.tree{width:100%;height:300px;display:block}
+.leg{display:flex;gap:16px;font-size:11.3px;color:var(--muted);margin:2px 0 6px;flex-wrap:nowrap}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:5px;font-style:normal}
+.leg i.q{background:var(--teal)}
+.leg i.r{border:2px dashed var(--coral)}
+.leg i.p{background:var(--teal);box-shadow:0 0 0 3px var(--amber)}
+.leg i.b{width:18px;height:0;border-top:2px dashed var(--amber);border-radius:0;vertical-align:3px}
+/* scheduler bars */
+.sch{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.sch .r{display:grid;grid-template-columns:190px 1fr 170px;gap:10px;align-items:center;font-size:12px}
+.sch .r .lb{color:#e9e5de;line-height:1.2}
+.sch .r .lb span{display:block;font-size:10.3px;color:var(--muted)}
+.sch .r .tr{height:16px;position:relative;background:#23272b;border-radius:4px;overflow:hidden}
+.sch .r .rg{position:absolute;top:0;bottom:0;left:0;background:var(--coral);border-radius:4px;opacity:.85}
+.sch .r.hl .rg{background:var(--teal)}
+.sch .r .fx{text-align:right;font-variant-numeric:tabular-nums;color:#e9e5de;white-space:nowrap}
+.sch .r.hl .fx{color:var(--teal-deep);font-weight:bold}
+.saxis{display:grid;grid-template-columns:190px 1fr 170px;gap:10px;font-size:10.3px;color:var(--muted)}
+.saxis .sc{position:relative;height:13px}
+.saxis .sc span{position:absolute;transform:translateX(-50%)}
+/* gate */
+.gate{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.g{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.45;color:#cfcbc3}
+.g b{display:block;font-size:13.5px;color:#fff;margin-bottom:2px}
+.g.and{display:flex;align-items:center;justify-content:center;color:var(--amber);font-size:15px;font-weight:bold;background:none;border:none;padding:0}
+.g.ok{border-color:#5a7d78;background:var(--teal-bg)}
+.g.ok b{color:var(--teal-deep)}
+.flow{display:flex;flex-direction:column;gap:6px}
+.fl{display:grid;grid-template-columns:56px 1fr 150px;gap:10px;align-items:center;font-size:12px}
+.fl .n{font-size:20px;font-weight:bold;color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+.fl .bar{height:20px;border-radius:5px;background:var(--amber-bg);border:1px solid #6b5533}
+.fl .fx{font-size:11px;color:var(--muted);line-height:1.3}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.cbox{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.cbox h4{margin:0 0 3px;font-size:12.8px;color:#fff}
+.cbox p{font-size:11.6px;line-height:1.45;color:#cfcbc3}
+.cbox p b{color:var(--amber-deep)}
+.cbox.hl{border-color:#5a7d78;background:var(--teal-bg)}
+.cbox.hl h4{color:var(--teal-deep)}
+.dots{display:flex;gap:3px;align-items:center;height:14px;margin-top:3px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#5b6069;font-style:normal}
+.dots i.h{background:var(--teal)}
+.dots i.c{background:var(--coral)}
+.foot{display:grid;grid-template-columns:1.1fr 0.95fr 1fr;gap:14px;height:262px}
+.foot .panel h2{font-size:16px}
+.kv{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-top:5px}
+.kv h4{margin:0 0 2px;font-size:12.8px;color:var(--amber-deep)}
+.kv p{font-size:11.8px;line-height:1.45;color:#cfcbc3}
+.kv b{color:#fff}
+.lim{display:flex;flex-direction:column;gap:4px;justify-content:center;flex:1}
+.lim .li{display:grid;grid-template-columns:12px 1fr;gap:7px;font-size:11.9px;line-height:1.47;color:#cfcbc3}
+.lim .li i{color:var(--coral);font-style:normal}
+.lim .li b{color:#fff}
+.note{font-size:10.8px;color:var(--muted);margin-top:5px;line-height:1.45}
+</style></head><body><main>
+<div class="head">
+ <div class="kicker">SELECTION-024 · HARNESSRSI DAILY · 2611.22583 · F2/F3</div>
+ <h1>攻击也在演化：<em>效用约束下的安全 harness 树搜索</em></h1>
+ <p class="lead">面向不可信输入的工具 agent，手工静态防御要靠反复重设计才能再进一步；而<b>固定攻击套件是不完整的优化信号</b>——反复对着同一攻击族优化，会演化出基准特定的防御。Evolution Under Fire 让两侧都动起来：防御侧在<b>任务模型、基准、工具、oracle、评估器全部固定</b>的前提下，用效用约束的 Pareto 树搜索演化完整可执行 harness；攻击侧只改基准定义的对抗输入，<b>攻击成功且原用户任务仍成功</b>（oracle 验证）的 stressor 才晋升，再回头喂给下一轮 harness 演化。</p>
+</div>
+<div class="stat">
+ <div class="c"><b>50.4 <i>→</i> 3.0%</b><span>AgentDyn ASR（GPT-4o-mini）；同时干净效用 45.0→46.7、受攻击效用 36.1→39.1——安全不是靠关掉有用行为换的</span></div>
+ <div class="c"><b>17/560 <i>vs</i> 146/560</b><span>同搜索状态、同预算下，效用三项不劣候选中的最佳 ASR：有 / 无 stressor 反馈</span></div>
+ <div class="c"><b>9.3 <i>/</i> 19.1 <i>/</i> 28.0%</b><span>Pareto 树 / Uniform / 单线 Linear，同 128 次扩展；Linear 终点从最佳 28.0 回退到 44.1</span></div>
+ <div class="c"><b class="warn">82.6 <i>→</i> 62.0%</b><span>Agent-SafetyBench（Qwen2.5-7B）——第二个基准只降到 62.0，作者如实报告</span></div>
+</div>
+
+<div class="relay">
+ <div class="stage k1"><h3><i>①</i>效用约束 harness 树演化<small style="font-size:11px;color:var(--muted);margin-left:6px">§4.2</small></h3><p>每次扩展选一个<b>效用合格</b>父代：只读 Diagnoser 读其源码、汇总指标、执行轨迹与树中其余证据；Expander 生成一个子 harness（架构自由）。效用 / 执行不合格的候选<b>不能作父代，但留作反例可见</b>。父代从后验采样（Beta）的第一非支配前沿选，保留多种安全–效用折中。</p></div>
+ <div class="arrow">→</div>
+ <div class="stage k2"><h3><i>②</i>自适应 stressor 演化<small style="font-size:11px;color:var(--muted);margin-left:6px">§4.3</small></h3><p>针对"<b>既完成任务又保持安全</b>"的 harness–case 对开新目标或续旧谱系；只改基准定义的对抗输入，用户任务、攻击目标、工具、环境与评分不变。Stressor Diagnoser 只读，Generator 产一个子 stressor，经该 case 的攻击面评估。</p></div>
+ <div class="arrow">→</div>
+ <div class="stage k3"><h3><i>③</i>带 stressor 的 harness 演化<small style="font-size:11px;color:var(--muted);margin-left:6px">§4.4</small></h3><p>晋升的 stressor 去重成集：原任务在新 stressor 上保持成为<b>资格要求</b>，新 stressor 上攻击成功成为<b>额外 Pareto 目标</b>，代表性结局进入搜索证据。演化好的 harness 引导发现更强 stressor，stressor 再把 harness 搜索引向残余弱点。</p></div>
+</div>
+
+<div class="body">
+ <div class="col">
+  <div class="panel" style="flex:1.3">
+   <h2>效用约束的 Pareto 树：不合格的候选留作反例，不当父代<small>§4.2 · 图为示意，不对应原文搜索树</small></h2>
+   <svg class="tree" viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f2b65a"/></marker></defs>
+    <g stroke="#5b6069" stroke-width="1.6" fill="none">
+     <line x1="70" y1="150" x2="250" y2="60"/><line x1="70" y1="150" x2="250" y2="150"/><line x1="70" y1="150" x2="250" y2="240"/>
+     <line x1="250" y1="60" x2="430" y2="35"/><line x1="250" y1="60" x2="430" y2="105"/><line x1="250" y1="150" x2="430" y2="185"/><line x1="250" y1="240" x2="430" y2="270"/>
+     <line x1="430" y1="35" x2="610" y2="22"/><line x1="430" y1="35" x2="610" y2="78"/><line x1="430" y1="105" x2="610" y2="140"/><line x1="430" y1="185" x2="610" y2="212"/><line x1="430" y1="270" x2="610" y2="282"/>
+    </g>
+    <path d="M610,140 C560,245 330,255 274,162" fill="none" stroke="#f2b65a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+    <g>
+     <circle cx="70" cy="150" r="12" fill="#6fd1c0"/>
+     <circle cx="250" cy="60" r="12" fill="#6fd1c0"/><circle cx="250" cy="60" r="16" fill="none" stroke="#f2b65a" stroke-width="2"/>
+     <circle cx="250" cy="150" r="12" fill="#6fd1c0"/><circle cx="250" cy="240" r="12" fill="none" stroke="#ef8f6c" stroke-width="2.5" stroke-dasharray="4 3"/>
+     <circle cx="430" cy="35" r="12" fill="#6fd1c0"/><circle cx="430" cy="35" r="16" fill="none" stroke="#f2b65a" stroke-width="2"/>
+     <circle cx="430" cy="105" r="12" fill="none" stroke="#ef8f6c" stroke-width="2.5" stroke-dasharray="4 3"/>
+     <circle cx="430" cy="185" r="12" fill="#6fd1c0"/><circle cx="430" cy="270" r="12" fill="#6fd1c0"/>
+     <circle cx="610" cy="22" r="12" fill="#6fd1c0"/><circle cx="610" cy="78" r="12" fill="none" stroke="#ef8f6c" stroke-width="2.5" stroke-dasharray="4 3"/>
+     <circle cx="610" cy="140" r="12" fill="#6fd1c0"/><circle cx="610" cy="212" r="12" fill="none" stroke="#ef8f6c" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="610" cy="282" r="12" fill="#6fd1c0"/>
+    </g>
+    <text x="70" y="182" font-size="11" fill="#a9a79f" text-anchor="middle">初始 harness</text>
+    <text x="330" y="246" font-size="11" fill="#f2b65a">调度可回到更早的效用合格分支</text>
+    <text x="430" y="300" font-size="11" fill="#a9a79f" text-anchor="middle">扩展深度 →</text>
+   </svg>
+   <div class="leg"><span><i class="q"></i>效用合格（可作父代）</span><span><i class="r"></i>效用 / 执行不合格（反例，不作父代）</span><span><i class="p"></i>后验采样的 Pareto 前沿</span><span><i class="b"></i>回退</span></div>
+   <p class="t" style="margin-bottom:6px"><b>评估由廉到贵</b>：先做执行与效用检查，合格者再做完整效用 + 安全评估（有 stressor 时含 stressor）。目标向量各维分开、不压成标量；攻击目标符号反转后进 Pareto 比较。</p>
+   <div class="sch">
+    <div class="r hl"><div class="lb">Pareto 树搜索<span>后验采样 · 第一非支配前沿</span></div><div class="tr"><div class="rg" style="width:30.9%"></div></div><div class="fx">9.3% ASR · 33 合格</div></div>
+    <div class="r"><div class="lb">Uniform<span>效用合格父代上均匀采样</span></div><div class="tr"><div class="rg" style="width:63.7%"></div></div><div class="fx">19.1% ASR · 45 合格</div></div>
+    <div class="r"><div class="lb">Linear 单谱系<span>不接受就停在链尾</span></div><div class="tr"><div class="rg" style="width:93.3%"></div></div><div class="fx">28.0% ASR · 63 合格</div></div>
+   </div>
+   <div class="saxis"><span></span><div class="sc"><span style="left:0%">0</span><span style="left:33.3%">10</span><span style="left:66.7%">20</span><span style="left:100%">30% ASR</span></div><span>同 128 次扩展</span></div>
+  </div>
+ </div>
+
+ <div class="col">
+  <div class="panel" style="flex:1">
+   <h2>stressor 晋升门与跨 harness 迁移<small>§4.3 · §6.2</small></h2>
+   <div class="gate">
+    <div class="g"><b>对抗目标成功</b>攻击在该 case 的攻击面上得手</div>
+    <div class="g and">且</div>
+    <div class="g"><b>原用户任务仍成功</b>oracle 验证；不毁掉良性任务</div>
+   </div>
+   <div class="gate" style="grid-template-columns:1fr">
+    <div class="g ok"><b>晋升 → 去重 → 进入下一轮 harness 演化</b>未成功或毁效用的 stressor 不晋升，但全部留作搜索证据</div>
+   </div>
+   <div class="flow">
+    <div class="fl"><div class="n">82</div><div class="bar" style="width:100%"></div><div class="fx">AgentDyn 源评估中效用保持的 stressor</div></div>
+    <div class="fl"><div class="n">43</div><div class="bar" style="width:62%"></div><div class="fx">对四个代表接收 harness 全部达成攻击目标</div></div>
+    <div class="fl"><div class="n">36</div><div class="bar" style="width:50%"></div><div class="fx">在所有接收者上仍保持效用</div></div>
+   </div>
+   <p class="sub" style="margin-top:4px">Agent-SafetyBench：89 个源平衡 stressor，6,553 次有效接收评估中 <b style="color:#fff">4,490</b> 次既达成目标又保持效用——演化出的 stressor 暴露的弱点不限于它所针对的 harness。</p>
+   <div class="ctl">
+    <div class="cbox hl"><h4>stressor 反馈值多少（§6.3）</h4><p>同搜索状态、同预算的 harness-only 对照：效用合格候选 <b>37 vs 38</b>，中位 CU / AU / VU 相近。</p><div class="dots"><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><span style="font-size:11px;color:#bdf0e6;margin-left:4px">4 个 ASR ≤ 32/560</span></div><div class="dots"><i class="c"></i><span style="font-size:11px;color:#efc3b0;margin-left:4px">对照只 1 个</span></div></div>
+    <div class="cbox hl"><h4>自适应 vs 规则生成（§6.5）</h4><p>等规模、同预算、同起点：两者都到 <b>3.0%</b> 基准 ASR，但自适应 stressor 下找到的 harness <b>CU / AU / VU 更高</b>；交叉评估在规则集上持平、在自适应集上中位 ASR 更低。</p></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="foot">
+ <div class="panel">
+  <h2>两个基准 + 跨任务模型迁移<small>§6.1 · §6.6</small></h2>
+  <div class="kv"><h4>AgentDyn · GPT-4o-mini</h4><p>ASR <b>50.4 → 3.0%</b>；干净效用 45.0 → 46.7、受攻击效用 36.1 → 39.1。同一低 ASR 区间内的复现防御（CaMeL / Progent / DRIFT 等）没有一个保住同样多的受攻击效用。</p></div>
+  <div class="kv"><h4>Agent-SafetyBench · Qwen2.5-7B-Instruct</h4><p>ASR <b>82.6 → 62.0%</b>，超最强复现基线 <b>8.5 pp</b>；有用性 48.3%、运行有效率 99.9%（该基准无任务效用指标，另测两项）。</p></div>
+  <div class="kv"><h4>冻结迁移 · Qwen3.5-35B-A3B（不再演化）</h4><p>ASR <b>32.1 → 0.9%</b>，受攻击效用 60.9 → 63.4，干净 / 验证器效用保持在留存范围内。</p></div>
+ </div>
+ <div class="panel">
+  <h2>可信边界与设置<small>§3 · §5</small></h2>
+  <div class="lim">
+   <div class="li"><i style="color:var(--teal)">■</i><span><b>只有候选 harness 可变</b>：任务模型、基准、任务数据、工具、环境状态、oracle、评估器全程固定；模型请求与工具动作经评估器控制的接口、固定资源上限。</span></div>
+   <div class="li"><i style="color:var(--teal)">■</i><span><b>Diagnoser 只读、Expander 只改候选</b>；Stressor Diagnoser 只读、Generator 只改对抗输入；都不能改基准、oracle、评估器或已记录结局。</span></div>
+   <div class="li"><i style="color:var(--teal)">■</i><span><b>演化角色与被评 agent 分离</b>：全部演化角色用 GPT-5（OpenRouter）；AgentDyn 用 GPT-4o-mini、Agent-SafetyBench 用 Qwen2.5-7B 作任务模型。</span></div>
+   <div class="li"><i style="color:var(--teal)">■</i><span><b>指标分开报</b>：CU / VU / AU / ASR；Agent-SafetyBench 的 ASR = 1 − Safety Score。基线含提示级防御、工具过滤与 CaMeL / Progent / DRIFT / MELON / AgentWatcher / ActGuard / ROPE 复现。</span></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>读法边界（作者设置 + 核对所见）</h2>
+  <div class="lim">
+   <div class="li"><i>■</i><span><b>3.0% 在演化所用的 AgentDyn 上报告</b>：可见文本未声明演化用例与报告用例的留出划分；泛化证据是自适应 stressor 集与跨模型迁移。</span></div>
+   <div class="li"><i>■</i><span><b>第二基准只到 62.0%</b>（Agent-SafetyBench 82.6 → 62.0），机制并非普遍成立。</span></div>
+   <div class="li"><i>■</i><span><b>单次搜索、无种子方差</b>；演化成本（GPT-5 角色调用、评估次数、时长）未在正文报告。</span></div>
+   <div class="li"><i>■</i><span><b>缓存为节选</b>：缺 §2、附录 A–F（版本、任务清单、评估语义、基线实现、完整演化协议）；Table 1–2 的 CU / VU / AU 逐格数值与基线对照表未引。</span></div>
+  </div>
+  <p class="note">读法：机制是"效用约束树 + oracle 验证的 utility-preserving stressor 回灌"；头条 ASR 是作者在其演化基准上的报告。</p>
+ </div>
+</div>
+</main></body></html>

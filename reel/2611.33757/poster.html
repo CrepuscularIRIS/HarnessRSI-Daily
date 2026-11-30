@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TransHarness：救回多少、回退多少——强基线上的 harness 演化账本</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1500px 1800px;margin:0}
+*{box-sizing:border-box}
+:root{--bg:#141c2b;--ink:#e8ecf3;--muted:#98a3b6;--card:#1c2638;--card2:#212d42;--line:#2f3d55;
+ --teal:#5fd3c3;--teal-bg:rgba(95,211,195,.14);--teal-deep:#bff1ea;
+ --rose:#f08a8a;--rose-bg:rgba(240,138,138,.14);
+ --amber:#f3c96b;--amber-bg:rgba(243,201,107,.14);
+ --blue:#8fb7f2}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1500px;height:1800px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:40px 50px 44px}
+p{margin:0}
+.head{margin-bottom:8px}
+.kicker{font-size:13px;letter-spacing:3px;color:var(--teal);font-weight:bold}
+h1{font-size:38px;line-height:1.22;margin:6px 0 6px;letter-spacing:-1px;font-weight:bold}
+h1 em{font-style:normal;color:var(--teal-deep);background:linear-gradient(transparent 64%,rgba(95,211,195,.28) 64%)}
+.lead{font-size:15px;color:#c3ccda;line-height:1.55}
+.lead b{color:#fff}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:linear-gradient(90deg,#1f3a44,#1d2c48);border:1px solid #2c5a5e;border-radius:14px;padding:11px 16px;margin:6px 0 12px}
+.stat .c b{display:block;font-size:24px;color:#fff;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .c b i{font-style:normal;color:var(--teal)}
+.stat .c b.warn{color:var(--amber)}
+.stat .c span{font-size:11.3px;color:#b4c2cf;line-height:1.35;display:block;margin-top:2px}
+.row{display:grid;gap:12px;margin-bottom:12px;min-height:0}
+.r1{grid-template-columns:1fr;height:236px}
+.r2{grid-template-columns:1.12fr 0.88fr;height:344px}
+.r3{grid-template-columns:0.9fr 1.1fr;height:300px}
+.r4{grid-template-columns:1fr 1fr;height:252px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.panel h2{font-size:17px;margin:0 0 2px;color:#fff}
+.panel h2 small{font-size:11px;color:var(--muted);font-weight:normal;margin-left:8px;letter-spacing:1px}
+.panel .sub{font-size:11.8px;color:var(--muted);line-height:1.5;margin-bottom:6px}
+.panel p.t{font-size:12.2px;line-height:1.52;color:#c9d2df}
+.panel p.t b{color:#fff}
+.ledger{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;flex:1;min-height:0}
+.eq{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.eq .f{font-size:24px;color:var(--teal-deep);font-weight:bold;letter-spacing:.5px;line-height:1.25}
+.eq .f i{font-style:normal;color:var(--muted);font-size:14px;font-weight:normal}
+.eq p{font-size:12px;line-height:1.5;color:#c3ccda}
+.eq p b{color:#fff}
+.mx{display:grid;grid-template-columns:92px 1fr 1fr;grid-template-rows:22px 1fr 1fr;gap:5px;align-self:center}
+.mx .h{font-size:11px;color:var(--muted);text-align:center;align-self:center}
+.mx .h.v{writing-mode:vertical-rl;transform:rotate(180deg)}
+.mx .c{border-radius:9px;padding:7px 10px;font-size:11.8px;line-height:1.4;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.mx .c b{font-size:13px;display:block;margin-bottom:1px}
+.mx .c.zero{background:#18213a;color:var(--muted)}
+.mx .c.res{background:var(--teal-bg);border-color:#3a7d74}
+.mx .c.res b{color:var(--teal-deep)}
+.mx .c.reg{background:var(--rose-bg);border-color:#8a4a4e}
+.mx .c.reg b{color:#ffd0d0}
+.mx .c u{text-decoration:none;color:var(--amber);font-weight:bold}
+/* main table */
+.tb{width:100%;border-collapse:collapse;font-size:11.6px;font-variant-numeric:tabular-nums;margin-top:2px}
+.tb th{font-weight:normal;color:var(--muted);text-align:right;padding:2px 6px;font-size:10.8px;border-bottom:1px solid var(--line)}
+.tb th.l,.tb td.l{text-align:left}
+.tb td{padding:3.5px 6px;text-align:right;border-bottom:1px solid #26334a;color:#d5dde8}
+.tb td.l{color:#e8ecf3}
+.tb td.g{color:var(--teal);font-weight:bold}
+.tb tr.hd td{background:var(--card2);color:#fff;font-weight:bold;font-size:11.2px}
+.tb tr.hl td{background:rgba(95,211,195,.09)}
+.tb .s{font-size:10.4px;color:var(--muted)}
+/* method ledger bars */
+.led{display:flex;flex-direction:column;gap:7px;flex:1;justify-content:center}
+.m{display:grid;grid-template-columns:118px 1fr 74px;gap:10px;align-items:center;font-size:12px}
+.m .nm{color:#e8ecf3;line-height:1.2}
+.m .nm span{display:block;font-size:10.3px;color:var(--muted)}
+.m .tr{position:relative;height:20px;background:linear-gradient(90deg,rgba(240,138,138,.10),transparent 50%,rgba(95,211,195,.10))}
+.m .z{position:absolute;top:-2px;bottom:-2px;left:50%;width:1.5px;background:#5a6983}
+.m .rec{position:absolute;top:3px;height:14px;left:50%;background:var(--teal);border-radius:0 4px 4px 0;opacity:.9}
+.m .reg{position:absolute;top:3px;height:14px;right:50%;background:var(--rose);border-radius:4px 0 0 4px;opacity:.9}
+.m .net{text-align:right;font-variant-numeric:tabular-nums;font-weight:bold}
+.m .net.up{color:var(--teal)} .m .net.dn{color:var(--rose)}
+.m.hl .nm{color:var(--teal-deep)}
+.maxis{display:grid;grid-template-columns:118px 1fr 74px;gap:10px;font-size:10.3px;color:var(--muted)}
+.maxis .sc{position:relative;height:13px}
+.maxis .sc span{position:absolute;transform:translateX(-50%)}
+/* tv bars */
+.tv{display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center}
+.tv .r{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;font-size:12px}
+.tv .r .lb{color:#d5dde8;line-height:1.2}
+.tv .r .lb span{display:block;font-size:10.3px;color:var(--muted)}
+.tv .r .tr{height:16px;position:relative;background:#18213a;border-radius:4px;overflow:hidden}
+.tv .r .rg{position:absolute;top:0;bottom:0;left:0;border-radius:4px}
+.tv .r .fx{text-align:right;font-variant-numeric:tabular-nums;color:#fff}
+.tv .note{font-size:11px;color:var(--muted);line-height:1.45}
+/* funnel */
+.fu{display:flex;flex-direction:column;gap:5px;flex:1;justify-content:center}
+.stp{display:grid;grid-template-columns:58px 1fr 92px;gap:10px;align-items:center;font-size:12px}
+.stp .n{font-size:20px;font-weight:bold;color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+.stp .bar{height:22px;border-radius:5px;background:var(--teal-bg);border:1px solid #3a7d74;color:var(--teal-deep);font-size:11.5px;line-height:20px;padding:0 8px;white-space:nowrap;overflow:hidden}
+.stp .bar.rj{background:var(--rose-bg);border-color:#8a4a4e;color:#ffd0d0}
+.stp .fx{font-size:11px;color:var(--muted);line-height:1.3}
+.gate{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin-top:6px}
+.gate .f{font-size:13.5px;color:var(--teal-deep);font-weight:bold;letter-spacing:.3px}
+.gate p{font-size:11.5px;line-height:1.45;color:#c3ccda;margin-top:2px}
+.gate p b{color:#fff}
+/* source budget */
+.bud{position:relative;flex:1;min-height:0}
+.bud svg{width:100%;height:100%;display:block}
+/* ablation rows */
+.ab{display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center}
+.ab .r{display:grid;grid-template-columns:170px 1fr 150px;gap:10px;align-items:center;font-size:12px}
+.ab .r .lb{color:#e8ecf3;line-height:1.2}
+.ab .r .lb span{display:block;font-size:10.3px;color:var(--muted)}
+.ab .r .tr{position:relative;height:20px;background:linear-gradient(90deg,rgba(240,138,138,.10),transparent 50%,rgba(95,211,195,.10))}
+.ab .r .z{position:absolute;top:-2px;bottom:-2px;left:50%;width:1.5px;background:#5a6983}
+.ab .r .rec{position:absolute;top:3px;height:14px;left:50%;background:var(--teal);border-radius:0 4px 4px 0;opacity:.9}
+.ab .r .reg{position:absolute;top:3px;height:14px;right:50%;background:var(--rose);border-radius:4px 0 0 4px;opacity:.9}
+.ab .r .net{text-align:right;font-variant-numeric:tabular-nums;font-weight:bold;color:var(--rose)}
+.ab .r.hl .net{color:var(--teal)}
+.ab .r.hl .lb{color:var(--teal-deep)}
+/* forest */
+.fo{display:flex;flex-direction:column;gap:3px;flex:1;justify-content:center}
+.fo .r{display:grid;grid-template-columns:250px 1fr 150px;gap:10px;align-items:center;font-size:11.6px}
+.fo .r .lb{color:#d5dde8;line-height:1.2;white-space:nowrap}
+.fo .r .tr{position:relative;height:15px}
+.fo .r .z{position:absolute;top:-3px;bottom:-3px;left:16.67%;width:1.5px;background:#5a6983}
+.fo .r .ci{position:absolute;top:4px;height:7px;border-radius:4px;background:#3b4d6b}
+.fo .r .ci.sig{background:#3a7d74}
+.fo .r .pt{position:absolute;top:2px;width:11px;height:11px;border-radius:50%;background:#fff;transform:translateX(-5.5px)}
+.fo .r .fx{text-align:right;font-variant-numeric:tabular-nums;color:#d5dde8;white-space:nowrap}
+.fo .r .fx b{color:#fff}
+.foaxis{display:grid;grid-template-columns:250px 1fr 150px;gap:10px;font-size:10.3px;color:var(--muted)}
+.foaxis .sc{position:relative;height:13px}
+.foaxis .sc span{position:absolute;transform:translateX(-50%)}
+.lim{display:flex;flex-direction:column;gap:4px;justify-content:center;flex:1}
+.lim .li{display:grid;grid-template-columns:12px 1fr;gap:7px;font-size:11.9px;line-height:1.47;color:#c9d2df}
+.lim .li i{color:var(--amber);font-style:normal}
+.lim .li b{color:#fff}
+.foot{display:grid;grid-template-columns:1.25fr 0.75fr;gap:12px;height:262px;margin-bottom:0}
+.foot .panel h2{font-size:16px}
+.note{font-size:10.8px;color:var(--muted);margin-top:5px;line-height:1.45}
+</style></head><body><main>
+<div class="head">
+ <div class="kicker">SELECTION-024 · HARNESSRSI DAILY · 2611.33757 · F3/F2</div>
+ <h1>救回多少、回退多少：<em>强基线上的 harness 演化账本</em></h1>
+ <p class="lead">harness 演化在演化基准上过拟合：作者复现 Meta-Harness，在独立演化集 <b>+2.0</b>、到 DeepSWE v1.1 <b>−4.1</b>。基线越强，可救回的失败越少、可回退的成功越多，正增益要求更低的回退/救回比。TransHarness 从同任务"成功–失败"对照里演化<b>执行上下文触发器 + 诊断指引</b>的策略，在仓库不相交、任务类型 TV 0.47–0.92 的独立演化集上经<b>回放门 + 独立语义选择</b>两段筛选，冻结后评估。救回与 Self-Harness 相当（13.0 vs 13.3%），<b>回退最低（9.7%）</b>——增益来自少打断成功，而非多救回。</p>
+</div>
+<div class="stat">
+ <div class="c"><b>76.4 <i>/</i> 95.5%</b><span>DeepSWE v1.1 / Terminal-Bench 2.1（DeepSeek V4.1 Flash + Mini-SWE / DeepSeek Harness）；超 GPT-6 Astra 2.4 / 5.6 pp</span></div>
+ <div class="c"><b>+3.2 <i>=</i> 13.0 <i>−</i> 9.7</b><span>DeepSWE 对基线的净增益 = 救回贡献 − 回退贡献（全部配对执行的 %）</span></div>
+ <div class="c"><b>132.7M</b><span>演化 token，四种方法最低（Meta-Harness 798.1M / Self-Harness 4,226.3M / RRSI 389.0M）；0 次新评分运行</span></div>
+ <div class="c"><b class="warn">[−2.4, 8.8]</b><span>全基准 95% 配对 bootstrap 区间含零（N=3，逐 run +6.2 / +3.5 / 0.0）——作者如实报告</span></div>
+</div>
+
+<div class="row r1">
+ <div class="panel">
+  <h2>账本恒等式：为什么强基线上"少回退"比"多救回"要紧<small>§3.2 Eq. 4–5 · 附录 A.1 · 配对执行按任务与重复配对</small></h2>
+  <div class="ledger">
+   <div class="eq">
+    <div class="f">Δ = (1 − p0)·r − p0·q <i>= 救回贡献 − 回退贡献</i></div>
+    <p>p0 = 基线成功率；r = 基线失败被演化版救回的条件概率；q = 基线成功被演化版弄失败的条件概率。<b>天花板 Δ ≤ 1 − p0</b>；正增益当且仅当 <b>q &lt; (1 − p0)/p0 · r</b>。DeepSWE 基线 p0 = 73.2%：天花板 26.8，要求 q &lt; 0.37 r——基线每升一点，同样一单位回退就吃掉更多分。</p>
+   </div>
+   <div class="mx">
+    <div></div><div class="h">演化版 解出</div><div class="h">演化版 失败</div>
+    <div class="h v">基线 解出</div><div class="c zero"><b>保持</b>不计入 Δ</div><div class="c reg"><b>回退 q</b>贡献 −p0·q = <u>−9.7</u></div>
+    <div class="h v">基线 失败</div><div class="c res"><b>救回 r</b>贡献 +(1−p0)·r = <u>+13.0</u></div><div class="c zero"><b>仍失败</b>不计入 Δ</div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="row r2">
+ <div class="panel">
+  <h2>跨基准、跨 harness 的增益全为正<small>Table 1 · 三次运行均值 · 括号 = 相对基线</small></h2>
+  <table class="tb">
+   <tr><th class="l">模型 / harness</th><th>DeepSWE v1.1（113 任务）</th><th>Terminal-Bench 2.1（89 任务）</th></tr>
+   <tr class="hd"><td class="l">Qwen3.8-Flash-Next</td><td>Mini-SWE</td><td>Terminus 2</td></tr>
+   <tr><td class="l">　基线 → +TransHarness</td><td>65.5 → <b class="g">69.0 (+3.5)</b></td><td>85.4 → <b class="g">86.5 (+1.1)</b></td></tr>
+   <tr><td class="l">　Qwen Code（原生）</td><td>55.8 → <b class="g">63.7 (+7.9)</b></td><td>86.5 → <b class="g">89.9 (+3.4)</b></td></tr>
+   <tr class="hd"><td class="l">GLM-5.3 Flash</td><td>Mini-SWE</td><td>Terminus 2</td></tr>
+   <tr><td class="l">　基线 → +TransHarness</td><td>63.4 → <b class="g">67.3 (+3.9)</b></td><td>77.5 → <b class="g">82.0 (+4.5)</b></td></tr>
+   <tr><td class="l">　ZCode（原生）</td><td>60.2 → <b class="g">61.9 (+1.7)</b></td><td>82.0 → <b class="g">83.1 (+1.1)</b></td></tr>
+   <tr class="hd"><td class="l">DeepSeek V4.1 Flash</td><td>Mini-SWE</td><td>Terminus 2</td></tr>
+   <tr class="hl"><td class="l">　基线 → +TransHarness</td><td>73.2 → <b class="g">76.4 (+3.2)</b></td><td>84.3 → <b class="g">86.5 (+2.2)</b></td></tr>
+   <tr class="hl"><td class="l">　DeepSeek Harness（原生）</td><td>70.8 → <b class="g">75.2 (+4.4)</b></td><td>89.9 → <b class="g">95.5 (+5.6)</b></td></tr>
+  </table>
+  <p class="sub" style="margin-top:6px">范围 +1.1 ~ +7.9；"超 GPT-6 Astra 2.4 / 5.6"是跨配置比较（Astra 用 Mini-SWE / Terminus 2 公开分数 74.0 / 89.9），非同 harness 对照。</p>
+ </div>
+ <div class="panel">
+  <h2>四种演化方法，同模型、同初始 harness、同源轨迹<small>§4.3 Table 3 · DeepSWE v1.1 · 条 = 全部配对执行中的救回 / 回退贡献</small></h2>
+  <div class="led">
+   <div class="m"><div class="nm">Base harness<span>Mini-SWE 2.4.6</span></div><div class="tr"><div class="z"></div></div><div class="net">73.2</div></div>
+   <div class="m"><div class="nm">Meta-Harness<span>演化集 +2.0</span></div><div class="tr"><div class="z"></div><div class="rec" style="width:21.2%"></div><div class="reg" style="width:28%"></div></div><div class="net dn">69.0 (−4.1)</div></div>
+   <div class="m"><div class="nm">Self-Harness<span>RRSI 无候选过采纳规则，取源分最高者</span></div><div class="tr"><div class="z"></div><div class="rec" style="width:22.2%"></div><div class="reg" style="width:21.7%"></div></div><div class="net">73.5 (+0.3)</div></div>
+   <div class="m"><div class="nm">RRSI</div><div class="tr"><div class="z"></div><div class="rec" style="width:19.2%"></div><div class="reg" style="width:18.7%"></div></div><div class="net">73.5 (+0.3)</div></div>
+   <div class="m hl"><div class="nm">TransHarness<span>回放 + 语义选择，7 条策略</span></div><div class="tr"><div class="z"></div><div class="rec" style="width:21.7%"></div><div class="reg" style="width:16.2%"></div></div><div class="net up">76.4 (+3.2)</div></div>
+  </div>
+  <div class="maxis"><span></span><div class="sc"><span style="left:16.7%">−20</span><span style="left:33.3%">−10</span><span style="left:50%">0</span><span style="left:66.7%">+10</span><span style="left:83.3%">+20</span></div><span></span></div>
+  <p class="sub" style="margin-top:4px">Meta-Harness 救回 +12.7 却回退 −16.8；Self-Harness / RRSI 救回略多、回退也多，净 +0.3。TransHarness 救回 13.0、回退 9.7。</p>
+ </div>
+</div>
+
+<div class="row r3">
+ <div class="panel">
+  <h2>演化集离目标有多远<small>§3.4、§4.2、附录 C.3 · 总变差距离 TV</small></h2>
+  <div class="tv">
+   <div class="r"><div class="lb">任务类型<span>对 DeepSWE / Terminal-Bench</span></div><div class="tr"><div class="rg" style="width:47%;background:var(--blue)"></div><div class="rg" style="left:47%;width:45%;background:#5d7fb8;opacity:.55"></div></div><div class="fx">0.47 · 0.92</div></div>
+   <div class="r"><div class="lb">应用领域<span>对 DeepSWE / Terminal-Bench</span></div><div class="tr"><div class="rg" style="width:70%;background:var(--teal)"></div><div class="rg" style="left:70%;width:-8.6%;background:#3a7d74;opacity:.55"></div></div><div class="fx">0.70 · 0.61</div></div>
+   <div class="r"><div class="lb">基准内 2:1 划分<span>Self-Harness 式，10,000 次随机划分</span></div><div class="tr"><div class="rg" style="width:18%;background:var(--muted)"></div></div><div class="fx">0.04–0.18</div></div>
+   <p class="note">演化集 = SWE-bench Pro 100 任务 / 11 仓库 × 3 次执行 = 300 条轨迹，与 DeepSWE 的 91 个仓库<b>不相交</b>；历史解决率均值 7.2%，78 任务在公开记录里未解。领域偏"产品工作流"（59% vs DeepSWE 2.7%），DeepSWE 偏"编程开发"（67.3%）。</p>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>两段选择：先查触发是否挑剔，再查指引是否有据<small>§3.3 Eq. 6–7 · 附录 B.2–B.3 · Qwen Code 实例</small></h2>
+  <div class="fu">
+   <div class="stp"><div class="n">26</div><div class="bar" style="width:100%">同任务成功–失败对照 → 候选策略</div><div class="fx">每对从同一基线 harness 出发</div></div>
+   <div class="stp"><div class="n">11</div><div class="bar" style="width:62%">过回放门（其他源任务上的触发统计）</div><div class="fx">拒 15：近乎无差别触发，或更多只在成功执行上触发</div></div>
+   <div class="stp"><div class="n">8</div><div class="bar" style="width:42%">过独立语义检查（不看回放统计）</div><div class="fx">拒 3；其中 3 条经作者返工、2 条措辞修订、3 条原样</div></div>
+   <div class="gate">
+    <div class="f">G(n) = I[n±/N &lt; 0.9] · I[n− ≥ n+]</div>
+    <p>三项裁决全过才收：诊断有据 <b>v_d</b> · 不依赖源任务解 <b>v_s</b> · 修正以失败检查或显式需求为据 <b>v_a</b>。选择器只收 / 拒，不改写。构造审查另把"修任何失败"收窄为<b>"修当前改动造成的失败，其余只报告"</b>——审查前 14 条到 67.3%，审查后 7 条到 76.4%。</p>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="row r4">
+ <div class="panel">
+  <h2>源预算：更强来自更少回退，不是更多救回<small>§4.5 Table 3 · DeepSWE v1.1 · 嵌套子集</small></h2>
+  <div class="bud">
+   <svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+    <line x1="40" y1="140" x2="620" y2="140" stroke="#2f3d55"/><line x1="40" y1="10" x2="40" y2="140" stroke="#2f3d55"/>
+    <line x1="40" y1="62" x2="620" y2="62" stroke="#2f3d55" stroke-dasharray="4 4"/><text x="6" y="66" font-size="11" fill="#98a3b6">73.2</text>
+    <polyline points="60,62 190,98 320,88 450,50 580,27" fill="none" stroke="#5fd3c3" stroke-width="2.5"/>
+    <circle cx="60" cy="62" r="4" fill="#5fd3c3"/><circle cx="190" cy="98" r="4" fill="#fff"/><circle cx="320" cy="88" r="4" fill="#fff"/><circle cx="450" cy="50" r="4" fill="#fff"/><circle cx="580" cy="27" r="4" fill="#fff"/>
+    <text x="60" y="158" font-size="11" fill="#e8ecf3" text-anchor="middle">0 任务</text><text x="190" y="158" font-size="11" fill="#e8ecf3" text-anchor="middle">25</text><text x="320" y="158" font-size="11" fill="#e8ecf3" text-anchor="middle">50</text><text x="450" y="158" font-size="11" fill="#e8ecf3" text-anchor="middle">75</text><text x="580" y="158" font-size="11" fill="#e8ecf3" text-anchor="middle">100</text>
+    <text x="60" y="50" font-size="11" fill="#98a3b6" text-anchor="middle">73.2</text>
+    <text x="190" y="116" font-size="11" fill="#f08a8a" text-anchor="middle">69.9 · 回退 15.3</text>
+    <text x="320" y="106" font-size="11" fill="#f08a8a" text-anchor="middle">70.8 · 回退 17.1</text>
+    <text x="450" y="40" font-size="11" fill="#c9d2df" text-anchor="middle">74.3 · 回退 13.0</text>
+    <text x="580" y="17" font-size="11" fill="#5fd3c3" text-anchor="middle">76.4 · 回退 9.7</text>
+   </svg>
+  </div>
+  <p class="sub" style="margin-top:0">25 / 50 任务<b>低于基线</b>；50 任务救回 14.7 比 100 任务的 13.0 还多，却回退 17.1——所以 100 任务更强是因为打断了更少的成功。</p>
+ </div>
+ <div class="panel">
+  <h2>消融：触发时机与诊断指引各管什么<small>§4.4 Table 4 · DeepSWE v1.1</small></h2>
+  <div class="ab">
+   <div class="r hl"><div class="lb">TransHarness<span>学习触发器 + 重估指引</span></div><div class="tr"><div class="z"></div><div class="rec" style="width:21.7%"></div><div class="reg" style="width:16.2%"></div></div><div class="net">76.4 (+3.2)</div></div>
+   <div class="r"><div class="lb">去学习触发器<span>同一指引、首个合格事件就给</span></div><div class="tr"><div class="z"></div><div class="rec" style="width:21.2%"></div><div class="reg" style="width:22.2%"></div></div><div class="net">72.6 (−3.8)</div></div>
+   <div class="r"><div class="lb">去重估<span>触发不变、直接给固定修正</span></div><div class="tr"><div class="z"></div><div class="rec" style="width:14.7%"></div><div class="reg" style="width:27.5%"></div></div><div class="net">65.5 (−10.9)</div></div>
+   <div class="r"><div class="lb">去两者</div><div class="tr"><div class="z"></div><div class="rec" style="width:18.2%"></div><div class="reg" style="width:29.5%"></div></div><div class="net">66.4 (−10.0)</div></div>
+   <div class="r"><div class="lb">去构造审查<span>14 条未审查策略（另建）</span></div><div class="tr"><div class="z"></div><div class="rec" style="width:15.7%"></div><div class="reg" style="width:25.5%"></div></div><div class="net">67.3 (−9.1)</div></div>
+  </div>
+  <p class="sub" style="margin-top:4px">触发器管"在哪里插手"：去掉后救回几乎不变（12.7）、回退升到 13.3。诊断指引管"插手后让 agent 看什么"：换成固定修正后救回 8.8、回退 16.5，两头都坏。</p>
+ </div>
+</div>
+
+<div class="foot">
+ <div class="panel">
+  <h2>区间如实画：全基准含零，组合 OOD 子集不含零<small>Table 8 · 配对任务 bootstrap 95% CI · pp · 条 = 区间，点 = 点估计</small></h2>
+  <div class="fo">
+   <div class="r"><div class="lb">Mini-SWE · 全部 113 任务</div><div class="tr"><div class="z"></div><div class="ci" style="left:12.7%;width:18.7%"></div><div class="pt" style="left:22%"></div></div><div class="fx"><b>+3.2</b> [−2.4, 8.8]</div></div>
+   <div class="r"><div class="lb">Mini-SWE · 组合 OOD 16 任务</div><div class="tr"><div class="z"></div><div class="ci" class="sig" style="left:27%;width:31.3%"></div><div class="pt" style="left:41%"></div></div><div class="fx"><b>+14.6</b> [6.2, 25.0]</div></div>
+   <div class="r"><div class="lb">DeepSeek Harness · 全部 113</div><div class="tr"><div class="z"></div><div class="ci" style="left:7.8%;width:32.5%"></div><div class="pt" style="left:24%"></div></div><div class="fx"><b>+4.4</b> [−5.3, 14.2]</div></div>
+   <div class="r"><div class="lb">DeepSeek Harness · 组合 OOD 16</div><div class="tr"><div class="z"></div><div class="ci" style="left:16.7%;width:83.3%"></div><div class="pt" style="left:58.3%"></div></div><div class="fx"><b>+25.0</b> [0.0, 50.0]</div></div>
+   <div class="r"><div class="lb">Terminus 2 · 全部 89 任务</div><div class="tr"><div class="z"></div><div class="ci" style="left:9.2%;width:22.5%"></div><div class="pt" style="left:20.3%"></div></div><div class="fx"><b>+2.2</b> [−4.5, 9.0]</div></div>
+   <div class="r"><div class="lb">Terminus 2 · 组合 OOD 49</div><div class="tr"><div class="z"></div><div class="ci" style="left:16.7%;width:17%"></div><div class="pt" style="left:23.5%"></div></div><div class="fx"><b>+4.1</b> [0.0, 10.2]</div></div>
+   <div class="r"><div class="lb">DeepSeek Harness · 全部 89</div><div class="tr"><div class="z"></div><div class="ci" style="left:14.8%;width:22.5%"></div><div class="pt" style="left:26%"></div></div><div class="fx"><b>+5.6</b> [−1.1, 12.4]</div></div>
+   <div class="r"><div class="lb">DeepSeek Harness · 组合 OOD 49</div><div class="tr"><div class="z"></div><div class="ci" style="left:6.5%;width:27.2%"></div><div class="pt" style="left:20%"></div></div><div class="fx"><b>+2.0</b> [−6.1, 10.2]</div></div>
+  </div>
+  <div class="foaxis"><span></span><div class="sc"><span style="left:0%">−10</span><span style="left:16.7%">0</span><span style="left:33.3%">+10</span><span style="left:50%">+20</span><span style="left:66.7%">+30</span><span style="left:83.3%">+40</span><span style="left:100%">+50</span></div><span>pp</span></div>
+  <p class="note">组合 OOD = 目标任务的（非空）需求标签组合在演化集中从未出现（DeepSWE 16 / Terminal-Bench 49 任务）；四个配置在 OOD 子集上全为正，但 Terminal-Bench 的 DS Harness 区间仍含零。区间为描述性，作者未作多重比较校正。</p>
+ </div>
+ <div class="panel">
+  <h2>读法边界（作者设置 + 核对所见）</h2>
+  <div class="lim">
+   <div class="li"><i>■</i><span><b>全基准区间含零</b>（N=3；逐 run +6.2 / +3.5 / 0.0）；主结果表与 GPT-6 Astra 的比较跨 harness。</span></div>
+   <div class="li"><i>■</i><span><b>两段选择本身未消融</b>：Table 4 只隔离触发器、重估与构造审查，无"仅回放 / 仅语义"变体。</span></div>
+   <div class="li"><i>■</i><span><b>基线演化预算为方法特定</b>（RRSI 仅 40 次运行）；选择器与 agent 的模型隔离未写明；无 wall-clock。</span></div>
+   <div class="li"><i>■</i><span><b>增益在 harness 间不均</b>（ZCode +1.7 / +1.1）；OOD 子集只有 16 / 49 任务。</span></div>
+   <div class="li"><i>■</i><span>Koota 单案例：基线过 41/43、Self-Harness 42/43、TransHarness 43/43，三者都过 172 条回归测试。</span></div>
+  </div>
+  <p class="note">读法：机制是"把跨分布留存当目标、用救回/回退分解与两段选择筛策略"；SOTA 数字是作者在其配置上的报告，区间证据支持的是"组合 OOD 上为正"，不是全基准显著。</p>
+ </div>
+</div>
+</main></body></html>
