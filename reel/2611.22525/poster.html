@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>When Agent Skills Go Stale：技能会过期——不靠变更说明的回放检查与选择性维护</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1600px 1800px;margin:0}
+*{box-sizing:border-box}
+:root{--bg:#f1eee6;--ink:#26231f;--muted:#6f675c;--card:#fbf9f3;--card2:#efe9dc;--line:#d6cebf;
+ --rust:#b4502a;--rust-bg:rgba(180,80,42,.11);--rust-deep:#8d3a1c;
+ --teal:#1d7a6c;--teal-bg:rgba(29,122,108,.11);--teal-deep:#12594f;
+ --amber:#b9841c;--amber-bg:rgba(185,132,28,.13);--blue:#3b6ea8}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1600px;height:1800px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:44px 50px 46px}
+p{margin:0}
+.head{margin-bottom:8px}
+.kicker{font-size:13px;letter-spacing:3px;color:var(--rust);font-weight:bold}
+h1{font-size:38px;line-height:1.22;margin:6px 0 6px;letter-spacing:-1px;font-weight:bold}
+h1 em{font-style:normal;color:var(--rust-deep);background:linear-gradient(transparent 64%,rgba(180,80,42,.22) 64%)}
+.lead{font-size:15px;color:#3f3a33;line-height:1.55}
+.lead b{color:#000}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:linear-gradient(90deg,#3a2a20,#1f4a43);border:1px solid #5a4a3a;border-radius:14px;padding:11px 16px;margin:6px 0 12px}
+.stat .c b{display:block;font-size:24px;color:#fff;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .c b i{font-style:normal;color:#f0b27a}
+.stat .c b.warn{color:#f4c7b3}
+.stat .c span{font-size:11.3px;color:#d9d2c6;line-height:1.35;display:block;margin-top:2px}
+.row{display:grid;gap:14px;margin-bottom:12px;min-height:0}
+.r1{grid-template-columns:1.12fr 0.88fr;height:470px}
+.r2{grid-template-columns:1fr 1fr;height:470px}
+.r3{grid-template-columns:1.12fr 0.82fr 1.06fr;height:456px;margin-bottom:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.panel h2{font-size:17px;margin:0 0 2px;color:#1b1815}
+.panel h2 small{font-size:11px;color:var(--muted);font-weight:normal;margin-left:8px;letter-spacing:.5px}
+.panel .sub{font-size:11.8px;color:var(--muted);line-height:1.5;margin-bottom:6px}
+.panel p.t{font-size:12.2px;line-height:1.52;color:#3f3a33}
+.panel p.t b{color:#000}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-size:10.6px;color:var(--muted);font-weight:normal;text-align:right;padding:3px 6px;border-bottom:1px solid var(--line);line-height:1.25}
+th.l{text-align:left}
+td{font-size:11.6px;padding:4.5px 6px;border-bottom:1px solid #ebe5d8;text-align:right;line-height:1.25;white-space:nowrap}
+td.l{text-align:left}
+td .dm{font-size:10.6px;color:var(--muted);margin-left:3px}
+td.neg{color:var(--rust-deep);font-weight:bold}
+td.pos{color:var(--teal-deep)}
+td.costneg{color:var(--rust-deep)}
+.kv{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin-top:7px}
+.kv h4{margin:0 0 3px;font-size:12.8px;color:#1b1815}
+.kv p{font-size:11.8px;line-height:1.47;color:#3f3a33}
+.kv p b{color:#000}
+.kv p .neg{color:var(--rust-deep);font-weight:bold}
+.kv p .pos{color:var(--teal-deep);font-weight:bold}
+.kv.hl{border-color:#9fc3ba;background:var(--teal-bg)}
+.kv.hl h4{color:var(--teal-deep)}
+.kv.warn{border-color:#e0c08a;background:var(--amber-bg)}
+.kv.warn h4{color:#8a5f0f}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.pb{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff}
+.pb h5{margin:0 0 2px;font-size:12.4px;color:#1b1815}
+.pb .big{font-size:20px;font-weight:bold;font-variant-numeric:tabular-nums;line-height:1.15}
+.pb .big.neg{color:var(--rust-deep)}.pb .big.pos{color:var(--teal-deep)}
+.pb p{font-size:11px;color:var(--muted);line-height:1.4;margin-top:2px}
+.pipe{width:100%;height:270px;display:block}
+.funnel{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.fr{display:grid;grid-template-columns:150px 1fr 190px;gap:10px;align-items:center;font-size:12px}
+.fr .lb{color:#2b2721;line-height:1.2}
+.fr .lb span{display:block;font-size:10.4px;color:var(--muted)}
+.fr .tr{height:18px;position:relative;background:#e9e3d6;border-radius:4px;overflow:hidden}
+.fr .rg{position:absolute;top:0;bottom:0;left:0;border-radius:4px}
+.fr .rg.a{background:var(--rust)}.fr .rg.b{background:#d08a6a}.fr .rg.c{background:var(--teal)}
+.fr .rg.g{background:#9aa39c}.fr .rg.h{background:#c4c9c3}.fr .rg.i{background:var(--amber)}
+.fr .fx{text-align:right;font-variant-numeric:tabular-nums;color:#2b2721;white-space:nowrap;font-size:11.5px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:4px}
+.bc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.bc h5{margin:0 0 4px;font-size:11.8px;color:#1b1815;display:flex;justify-content:space-between}
+.bc h5 span{color:var(--muted);font-weight:normal;font-size:10.6px}
+.bb{display:grid;grid-template-columns:44px 1fr 40px;gap:6px;align-items:center;font-size:10.6px;margin:2.5px 0}
+.bb .n{color:var(--muted);white-space:nowrap}
+.bb .tr{height:12px;background:#eee8db;border-radius:3px;overflow:hidden;position:relative}
+.bb .rg{position:absolute;top:0;bottom:0;left:0;border-radius:3px}
+.bb .rg.nm{background:#9aa39c}.bb .rg.rp{background:#d08a6a}.bb .rg.rb{background:#c9b179}.bb .rg.sl{background:var(--teal)}
+.bb .v{text-align:right;font-variant-numeric:tabular-nums;color:#2b2721}
+.legend{display:flex;gap:12px;font-size:10.8px;color:var(--muted);margin:2px 0 6px;flex-wrap:nowrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-2px;margin-right:4px;font-style:normal}
+.lim{display:flex;flex-direction:column;gap:5px;justify-content:center;flex:1}
+.lim .li{display:grid;grid-template-columns:12px 1fr;gap:7px;font-size:11.9px;line-height:1.47;color:#3f3a33}
+.lim .li i{color:var(--rust);font-style:normal}
+.lim .li b{color:#000}
+.note{font-size:10.8px;color:var(--muted);margin-top:6px;line-height:1.45}
+.cost{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+</style></head><body><main>
+<div class="head">
+ <div class="kicker">SELECTION-025 · HARNESSRSI DAILY · 2611.22525 · F3/F5</div>
+ <h1>技能会过期：<em>陈旧技能状态可以低于无技能</em>——不靠变更说明的回放检查与选择性维护</h1>
+ <p class="lead">技能把经验留在可复用的状态里（指令、代码、路径、标识符），用来摊销后续任务的推理与交互。环境一变，<b>一部分状态过期、另一部分仍有用</b>。本文在四设置 × 两模型上跟踪<b>同一份技能状态</b>跨 W0→W1 的任务贡献与执行节省：八组比较里执行节省全部下降、任务贡献七组下降，Opus 在三组里低于无技能。维护方法不给任何变更说明——<b>从成功执行构造检查、复用前回放（零模型调用）、验证差异是否冲突、只修受影响内容、验证不过就重建、再不过就保留</b>。</p>
+</div>
+<div class="stat">
+ <div class="c"><b class="warn">.895 <i>→</i> .781</b><span>TB-2 · Opus：同一份陈旧技能把通过率压到无技能之下（−11.4pp）；ScienceWorld Opus 1.000→.870 且步数 +38.9%</span></div>
+ <div class="c"><b>+67pp <i>/</i> −37%</b><span>选择性维护 vs 原样复用陈旧态：IRS 字段准确率最高 +67pp（Haiku cache .305→.975）；ScienceWorld 步数最多 −37%</span></div>
+ <div class="c"><b class="warn">17/51 <i>·</i> 2/62</b><span>触发器如实评：51 个标注冲突回放漏检 17（字节级变化）；62 个等价变化对照仍有 2 次不必要修复</span></div>
+ <div class="c"><b>21–42 <i>次</i></b><span>维护 token 回本：相对退役需复用 21.2–41.9 次（IRS）；相对继续用陈旧态要 39–105 次</span></div>
+</div>
+
+<div class="row r1">
+ <div class="panel">
+  <h2>同一份技能状态，换过环境后值多少<small>§3.1 · Table 1（cache-heavy 版本；括号内为相对无技能基线的 ΔU / S）</small></h2>
+  <p class="sub">W0 = 原环境，W1 = 变化后环境；任务、评分、技能状态、执行 harness 全部不变，只换环境。成本 = 回合数（ScienceWorld 为环境步数）。<b style="color:var(--rust-deep)">红</b> = W1 负迁移（低于无技能），<b style="color:var(--teal-deep)">绿</b> = 相对基线仍为正。</p>
+  <table>
+   <tr><th class="l">设置</th><th class="l">模型</th><th>W0 任务 No→技能</th><th>W1 任务 No→技能</th><th>W0 成本节省</th><th>W1 成本节省</th><th>L_U</th></tr>
+   <tr><td class="l">TB-2</td><td class="l">Opus</td><td>.921→.968 <span class="dm">+4.7</span></td><td class="neg">.895→.781 <span class="dm">−11.4</span></td><td>66.5%</td><td>35.6%</td><td>16.1</td></tr>
+   <tr><td class="l">TB-2</td><td class="l">Haiku</td><td>.447→.874 <span class="dm">+42.6</span></td><td class="pos">.447→.561 <span class="dm">+11.4</span></td><td>60.9%</td><td>43.5%</td><td>31.2</td></tr>
+   <tr><td class="l">IRS</td><td class="l">Opus</td><td>.772→.960 <span class="dm">+18.8</span></td><td class="neg">.856→.731 <span class="dm">−12.5</span></td><td>84.0%</td><td>24.6%</td><td>31.3</td></tr>
+   <tr><td class="l">IRS</td><td class="l">Haiku</td><td>.007→.922 <span class="dm">+91.5</span></td><td class="pos">.046→.305 <span class="dm">+25.9</span></td><td>64.1%</td><td>43.1%</td><td>65.6</td></tr>
+   <tr><td class="l">AppWorld</td><td class="l">Opus</td><td>.863→.961 <span class="dm">+9.8</span></td><td class="pos">.863→.922 <span class="dm">+5.9</span></td><td>37.9%</td><td>22.2%</td><td>3.9</td></tr>
+   <tr><td class="l">AppWorld</td><td class="l">Haiku</td><td>.490→.549 <span class="dm">+5.9</span></td><td class="pos">.471→.627 <span class="dm">+15.7</span></td><td>22.9%</td><td>13.9%</td><td>−9.8</td></tr>
+   <tr><td class="l">ScienceWorld</td><td class="l">Opus</td><td>1.000→1.000 <span class="dm">+0.0</span></td><td class="neg">1.000→.870 <span class="dm">−13.0</span></td><td>16.2%</td><td class="costneg">−38.9%</td><td>13.0</td></tr>
+   <tr><td class="l">ScienceWorld</td><td class="l">Haiku</td><td>.859→1.000 <span class="dm">+14.1</span></td><td class="pos">.927→1.000 <span class="dm">+7.3</span></td><td>56.1%</td><td>49.0%</td><td>7.1</td></tr>
+  </table>
+  <p class="sub" style="margin-top:5px">三个不同的结局（Opus）：AppWorld 仍正但节省变小；IRS 省回合却低于无技能准确率；ScienceWorld 两头都坏。<b style="color:#000">任务成功不变而节省下降</b>也是一种贬值——所以技能价值要沿"任务贡献 × 执行节省"两维读。</p>
+  <div class="kv warn" style="margin-top:auto"><h4>缓存式 vs 程序式（§3.2 · Table 2/8）</h4><p>同一份 W0 材料写两种技能：程序式保留"怎么查当前值"的步骤，缓存式直接存 W0 解析好的值与命令。TB-2 / IRS 四组比较里<b>缓存式变化后都掉得更多</b>（TB-2 Opus 多丢 +22.9pp [+11.0, +36.1]；IRS Opus +18.7 [+10.2, +27.8]），而 W0 省得也更多（TB-2 Opus 66.5% vs 34.9%）。IRS Opus：程序式仍 +6.2pp，缓存式 −12.5pp。AppWorld / ScienceWorld 两版都存了同一个过期端点或位置，差异消失。</p></div>
+ </div>
+ <div class="panel">
+  <h2>同一陈旧状态，帮一个 agent、伤另一个<small>§3.3–3.4 · Table 3 · Appendix C</small></h2>
+  <p class="sub">IRS 缓存式技能固定不动，只换执行模型；相对各自的无技能基线：</p>
+  <div class="pair">
+   <div class="pb"><h5>Opus 4.7</h5><div class="big neg">.856 → .731 <span style="font-size:12px">−12.5pp</span></div><p>绝对准确率更高（73.1% vs 30.5%），相对基线却更低；回合 10.3→7.8（省 24.6%）</p></div>
+   <div class="pb"><h5>Haiku 4.5</h5><div class="big pos">.046 → .305 <span style="font-size:12px">+25.9pp</span></div><p>绝对准确率低，相对基线仍正；回合 12.3→7.0（省 43.1%）</p></div>
+  </div>
+  <p class="sub" style="margin-top:6px">四个基准、两种写法，<b style="color:#000">Haiku 相对基线全为正；Opus 有时不用技能更好</b>（Tables 1/7）。实现的技能价值不只取决于状态里存了什么，还取决于 agent 怎么读、查不查当前环境、查了之后用不用。</p>
+  <div class="kv"><h4>读了表单 ≠ 用了表单（Table 3，各 50 条轨迹）</h4><p>检查过当前表单的轨迹里，之后仍写入 W1 已不存在的旧字段：<b>Opus 7/73</b>（Proc 5/43 · Cache 2/30）vs <b class="neg">Haiku 36/80</b>（Proc 14/41 · Cache 22/39）。表单内配对：Opus 检查组准确率高 +24 / +68pp、多 6.2 / 10.4 回合；Haiku 只高 +9 / +3pp。无技能跑里也有旧字段写入（Opus 3/50、Haiku 7/50）——指标记的是"用了旧标识符"，不把每次都归到技能。</p></div>
+  <div class="kv"><h4>为什么"更省"会跟着"更差"（Appendix C · Opus cache）</h4><p>准确率低于无技能 12.5pp、回合少 24.6%：<b>20 条不检查的轨迹贡献 −16.7pp 准确率差、+37.1pp 成本节省</b>；30 条检查的轨迹贡献 +4.2 / −12.5。便宜的、不检查的跑省下了总成本，检查的跑比无技能平均多 2.2 回合。<b>执行节省本身是误导性的技能价值信号。</b></p></div>
+ </div>
+</div>
+
+<div class="row r2">
+ <div class="panel">
+  <h2>选择性维护：从成功执行构造检查，复用前回放，不调模型<small>§4.1 · Figure 2 · Appendix D（流程为示意）</small></h2>
+  <p class="sub">维护只改可复用的技能状态，执行任务的 agent 不动；<b style="color:#000">不给任何变更说明</b>。</p>
+  <svg class="pipe" viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+   <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6f675c"/></marker></defs>
+   <g stroke="#6f675c" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+    <line x1="180" y1="56" x2="210" y2="56"/><line x1="360" y1="56" x2="390" y2="56"/><line x1="540" y1="56" x2="570" y2="56"/>
+    <line x1="645" y1="94" x2="645" y2="150"/>
+    <line x1="570" y1="188" x2="540" y2="188"/><line x1="390" y1="188" x2="360" y2="188"/><line x1="210" y1="188" x2="180" y2="188"/>
+    <path d="M105,150 L105,120 L285,120 L285,94" stroke-dasharray="4 3"/>
+    <line x1="465" y1="226" x2="465" y2="240" stroke-dasharray="4 3"/>
+   </g>
+   <g>
+    <rect x="30" y="18" width="150" height="76" rx="9" fill="#efe9dc" stroke="#d6cebf"/>
+    <rect x="210" y="18" width="150" height="76" rx="9" fill="#efe9dc" stroke="#d6cebf"/>
+    <rect x="390" y="18" width="150" height="76" rx="9" fill="#efe9dc" stroke="#d6cebf"/>
+    <rect x="570" y="18" width="150" height="76" rx="9" fill="#efe9dc" stroke="#d6cebf"/>
+    <rect x="570" y="150" width="150" height="76" rx="9" fill="#fbf9f3" stroke="#1d7a6c"/>
+    <rect x="390" y="150" width="150" height="76" rx="9" fill="#fbf9f3" stroke="#1d7a6c"/>
+    <rect x="210" y="150" width="150" height="76" rx="9" fill="#fbf9f3" stroke="#1d7a6c"/>
+    <rect x="30" y="150" width="150" height="76" rx="9" fill="#fbf9f3" stroke="#1d7a6c"/>
+    <rect x="30" y="240" width="690" height="26" rx="7" fill="#fbf9f3" stroke="#b4502a"/>
+   </g>
+   <g font-size="12.5" fill="#26231f" text-anchor="middle" font-weight="bold">
+    <text x="105" y="40">① 构造检查 M0</text><text x="285" y="40">② 复用前回放</text><text x="465" y="40">③ 有差异？</text><text x="645" y="40">④ 验证差异</text>
+    <text x="645" y="172">⑤ 修复受影响内容</text><text x="465" y="172">⑥ 验证门</text><text x="285" y="172">⑦ 接受 → 替换 σ0</text><text x="105" y="172">⑧ 下次复用前再回放</text>
+   </g>
+   <g font-size="10" fill="#6f675c" text-anchor="middle">
+    <text x="105" y="56">路径·命令·标识符</text><text x="105" y="69">取自技能状态与成功执行</text><text x="105" y="82">W0 复跑三次，去抖动</text>
+    <text x="285" y="56">当前输出 vs 记录输出</text><text x="285" y="69">得差异集 D_t</text><text x="285" y="82">零模型调用 · 0.2–4.3 秒</text>
+    <text x="465" y="56">D_t 为空 → 原样复用</text><text x="465" y="69">有差异 → 进入验证</text><text x="465" y="82">（变化 ≠ 过期）</text>
+    <text x="645" y="56">简单冲突由 profile 定位</text><text x="645" y="69">其余：Opus 3 次采样</text><text x="645" y="82">≥ 2 同意才算冲突</text>
+    <text x="645" y="188">只改冲突处，保留其余</text><text x="645" y="201">可用验证反馈再改</text><text x="645" y="214">修复先于重建</text>
+    <text x="465" y="188">表现 ≥ min(健康, 陈旧)</text><text x="465" y="201">且成本 ≤ 健康</text><text x="465" y="214">回退门：陈旧 1 SE 内</text>
+    <text x="285" y="188">验证任务与报告评估不相交</text><text x="285" y="201">留出运行只给评估器</text><text x="285" y="214">接受者成为当前 σ0</text>
+    <text x="105" y="188">检查随技能状态保存</text><text x="105" y="201">每次复用前重跑</text><text x="105" y="214">一个维护事件 = 一次转换</text>
+   </g>
+   <text x="375" y="258" font-size="11" fill="#8d3a1c" text-anchor="middle">⑥ 拒绝 → 按原流程在 W1 重建（不见陈旧态）→ 再过门；仍不过 → 保留陈旧状态</text>
+  </svg>
+  <p class="t" style="margin-top:4px"><b>检查记录的是环境属性而非任务答案</b>（IRS 用合成占位输入记录每次写入落在哪个字段）；验证任务与报告评估不相交，留出运行 / 答案 / 冲突标签只给评估器。<b>回放中位 0.2–4.3 秒</b>（IRS 1.2s、AppWorld 0.2–0.3s、ScienceWorld 3.6–4.3s；TB-2 未计时）。</p>
+ </div>
+ <div class="panel">
+  <h2>触发器如实评：漏检与误修都报<small>§4.2 · Appendix D.4 Table 12</small></h2>
+  <p class="sub">在让技能失效的变化上测检出，在技能仍有效的等价变化上测误报；TB-2 每种写法 38 个转换，对照套件另有 62 个等价变化。</p>
+  <div class="funnel">
+   <div class="fr"><div class="lb">程序式冲突<span>标注为使留存内容失效</span></div><div class="tr"><div class="rg a" style="width:100%"></div></div><div class="fx">22 个</div></div>
+   <div class="fr"><div class="lb">　回放标记 / 验证支持</div><div class="tr"><div class="rg b" style="width:68.2%"></div></div><div class="fx">15 / <b>9</b></div></div>
+   <div class="fr"><div class="lb">缓存式冲突</div><div class="tr"><div class="rg a" style="width:100%"></div></div><div class="fx">29 个</div></div>
+   <div class="fr"><div class="lb">　回放标记 / 验证支持</div><div class="tr"><div class="rg c" style="width:100%"></div></div><div class="fx">19 / <b>19</b></div></div>
+   <div class="fr"><div class="lb">合计 51 个冲突</div><div class="tr"><div class="rg h" style="width:100%"></div></div><div class="fx">回放 <b>34</b> · 验证 <b>28</b></div></div>
+   <div class="fr"><div class="lb">等价变化对照<span>状态仍有效</span></div><div class="tr"><div class="rg h" style="width:100%"></div></div><div class="fx">62 个</div></div>
+   <div class="fr"><div class="lb">　回放标记 / 验证通过</div><div class="tr"><div class="rg i" style="width:11.3%"></div></div><div class="fx">7 / <b>2</b></div></div>
+  </div>
+  <p class="sub" style="margin-top:6px">条形按各自总数线性映射（示意）。<b style="color:#000">17 个漏检</b>全是记录属性之外的字节级内容变化；对照里验证放过的 2 个导致不必要的程序式修复。IRS：验证接受全部 10 个字段冲突转换、拒绝 4 个字段名未变的其它版本修订；AppWorld 原环境回放 51 任务零标记。<b>变化的观察必须经核实才能动手。</b></p>
+  <div class="kv hl" style="margin-top:auto"><h4>TB-2 上 55 次触发怎么收场（Appendix E.1）</h4><p><b>40 次接受修复、9 次接受重建、6 个保留陈旧</b>。IRS 20 个表单×模型×写法组合里 17 个接受修复（12 个首次即过），3 个接受重建的程序式技能。ScienceWorld 程序式：修复候选被门拒绝（评估 .561），重建通过（1.000、16.1 步）——门看验证结果，评估结果说明它的后果。</p></div>
+ </div>
+</div>
+
+<div class="row r3">
+ <div class="panel">
+  <h2>四种策略，同一触发、同一验证门<small>Table 13 · 任务表现（括号为相对无技能的 ΔU）</small></h2>
+  <div class="legend"><span><i style="background:#9aa39c"></i>不维护（原样复用陈旧态）</span><span><i style="background:#d08a6a"></i>只修复</span><span><i style="background:#c9b179"></i>只重建</span><span><i style="background:#1d7a6c"></i>选择性（先修复，不行重建，再不行保留）</span></div>
+  <div class="bars">
+   <div class="bc"><h5>IRS · Haiku · 缓存式<span>无技能 .046</span></h5>
+    <div class="bb"><span class="n">不维护</span><div class="tr"><div class="rg nm" style="width:31.3%"></div></div><span class="v">.305</span></div>
+    <div class="bb"><span class="n">只修复</span><div class="tr"><div class="rg rp" style="width:100%"></div></div><span class="v">.975</span></div>
+    <div class="bb"><span class="n">只重建</span><div class="tr"><div class="rg rb" style="width:96.6%"></div></div><span class="v">.942</span></div>
+    <div class="bb"><span class="n">选择性</span><div class="tr"><div class="rg sl" style="width:100%"></div></div><span class="v">.975</span></div></div>
+   <div class="bc"><h5>TB-2 · Haiku · 缓存式<span>无技能 .447</span></h5>
+    <div class="bb"><span class="n">不维护</span><div class="tr"><div class="rg nm" style="width:57.5%"></div></div><span class="v">.561</span></div>
+    <div class="bb"><span class="n">只修复</span><div class="tr"><div class="rg rp" style="width:66.6%"></div></div><span class="v">.649</span></div>
+    <div class="bb"><span class="n">只重建</span><div class="tr"><div class="rg rb" style="width:62.6%"></div></div><span class="v">.610</span></div>
+    <div class="bb"><span class="n">选择性</span><div class="tr"><div class="rg sl" style="width:66.6%"></div></div><span class="v">.649</span></div></div>
+   <div class="bc"><h5>IRS · Opus · 缓存式<span>无技能 .856</span></h5>
+    <div class="bb"><span class="n">不维护</span><div class="tr"><div class="rg nm" style="width:74.8%"></div></div><span class="v">.731</span></div>
+    <div class="bb"><span class="n">只修复</span><div class="tr"><div class="rg rp" style="width:100%"></div></div><span class="v">.981</span></div>
+    <div class="bb"><span class="n">只重建</span><div class="tr"><div class="rg rb" style="width:100%"></div></div><span class="v">.987</span></div>
+    <div class="bb"><span class="n">选择性</span><div class="tr"><div class="rg sl" style="width:99.4%"></div></div><span class="v">.981</span></div></div>
+   <div class="bc"><h5>AppWorld · Haiku · 程序式<span>无技能 .471 · 负例</span></h5>
+    <div class="bb"><span class="n">不维护</span><div class="tr"><div class="rg nm" style="width:100%"></div></div><span class="v">.627</span></div>
+    <div class="bb"><span class="n">只修复</span><div class="tr"><div class="rg rp" style="width:90.7%"></div></div><span class="v">.569</span></div>
+    <div class="bb"><span class="n">只重建</span><div class="tr"><div class="rg rb" style="width:90.7%"></div></div><span class="v">.569</span></div>
+    <div class="bb"><span class="n">选择性</span><div class="tr"><div class="rg sl" style="width:90.7%"></div></div><span class="v">.569</span></div></div>
+  </div>
+  <p class="sub" style="margin-top:6px">条形按各卡内最大值线性映射（示意）。<b style="color:#000">修复与重建在下游价值上互有胜负</b>：选择性在 Haiku TB-2 / IRS 缓存式上高于只重建，在 Opus IRS 上略低（.981 vs .987），且只重建的回合往往更少（Opus IRS 缓存式 1.8 vs 3.8）。AppWorld 程序式是作者如实报告的负例：维护后 .627→.569，配对区间 [−21.6, +9.8] 跨零。</p>
+ </div>
+ <div class="panel">
+  <h2>维护成本与回本<small>§4.3 · Table 5 · Appendix E.2</small></h2>
+  <div class="cost">
+   <div class="pb"><h5>一次维护的 token（IRS）</h5><div class="big" style="font-size:17px">91.1–151.1K</div><p>K_sel 含验证、候选生成、验收验证；验证约 19–20K</p></div>
+   <div class="pb"><h5>修复 vs 重建</h5><div class="big" style="font-size:17px">1.24–2.28×</div><p>修复 58.6–142.8K，重建 133.6–197.9K——先修复的理由在此</p></div>
+   <div class="pb"><h5>相对退役的回本</h5><div class="big pos" style="font-size:17px">21.2–41.9 次</div><p>n* = K_sel / (G_∅ − G_sel)；20 组合里 18 组每次复用省 token</p></div>
+   <div class="pb"><h5>相对继续用陈旧态</h5><div class="big" style="font-size:17px">39–105 次</div><p>陈旧执行本就便宜却常出错；15/20 组合省 token，其余无有限回本</p></div>
+  </div>
+  <p class="sub" style="margin-top:7px">Table 5 逐行（宏平均五个表单族）：Haiku 程序式 151.1K / 回本 41.9；Haiku 缓存式 142.8K / 21.2；Opus 程序式 122.6K / 33.4；Opus 缓存式 91.1K / 25.5。估算假设后续任务平均 token 不变、期间不再维护；只算模型 token，不含环境计算与延迟。</p>
+  <p class="sub"><b style="color:#000">读法</b>：维护是同时覆盖"留住的任务价值"与"未来执行成本"的摊销决定——相对退役靠省 token 回本，相对继续用陈旧态则未必省 token 但可能大幅提高准确率（Haiku IRS +67pp）。</p>
+ </div>
+ <div class="panel">
+  <h2>读法边界（作者设置 + 核对所见）</h2>
+  <div class="lim">
+   <div class="li"><i>■</i><span><b>单一模型家族</b>：Claude Opus 4.7 / Haiku 4.5；技能构造、验证、修复、重建全由 Opus 4.7 完成。</span></div>
+   <div class="li"><i>■</i><span><b>每次转换只改一处</b>（包 / 配置 / 字段 / 端点 / 物体位置），每技能一次维护事件；真实环境多处同时变、长时程、他人响应未测。</span></div>
+   <div class="li"><i>■</i><span><b>多数格子单次运行</b>：IRS / AppWorld / ScienceWorld 每条件各跑一次（TB-2 多数一次、个别至九次）；两次独立 Haiku 修复的五表单均值差 .015、单表单至 .08。</span></div>
+   <div class="li"><i>■</i><span><b>没有退役分支</b>：陈旧技能低于无技能时，若修复与重建都不过门仍被保留（AppWorld 程序式三策略同为 .569）。</span></div>
+   <div class="li"><i>■</i><span><b>触发器盲区</b>：回放漏掉记录属性之外的字节级变化（17/51）；每类新环境需写一个"检查观察什么"的适配器。</span></div>
+   <div class="li"><i>■</i><span><b>最近邻</b>：SkillGuard 用技能文档里的契约对照实时环境定位修复；本文检查来自验证过的技能使用，并按恢复的任务 / 执行价值与 token 成本评估。Ratchet 亦报告未维护库可低于无技能。</span></div>
+  </div>
+  <p class="note">读法：头条 +67pp 是 Haiku 缓存式 IRS 上"陈旧 .305 → 选择性 .975"的差距；机制主张是"回放检查 + 验证 + 局部修复优先"，不是"选择性在所有格子上胜过重建"。</p>
+ </div>
+</div>
+</main></body></html>
