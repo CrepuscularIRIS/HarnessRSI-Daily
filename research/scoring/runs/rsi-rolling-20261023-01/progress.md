@@ -336,3 +336,10 @@
 - 本班 L2 终态（41 篇，含抽查 2）：to_l3 25、park 14、to_l2 2（2611.23990 无 HTML 版仅摘要；2611.23266 本版无结果）；2611.22017 两版均"评测进行中"记 park。10 月遗留 medium to_l2 5 篇（2610.29784 等，无全文缓存）不在 high 预算内，未动。
 - 漏检抽查：seed 20261128，名额 3（预算 39×10%），池 6，抽中 2611.27689、2611.24004，复核均维持 P1/park（无漏检）；欠账 1 滚存。
 - 当日池 to_l3（7 天窗口）= 25；老积压 31。
+
+## 2026-12-01 patrol + day shift (glm-5.4[1m])
+- Digest f43f522 (+12 candidates): ingest 12 → corpus 1925→1937 (queue/2026-12-01-1403); L1 inc-l1-27 12/12 (11 to_l2, 1 park 36559 vertical_port P1)
+- L2 inc-l2-33 (6): 1 P3/confirmed/to_l3 (35455); 35621/36378 P2 park; 35282 P3/pending_material/to_l2 (GEPA hack 策略被 prompt 诱发 vs 固有性质待全文); 36706 P2/pending_material/to_l2 (无全文缓存)
+- L2 inc-l2-34 (6): 4 P3/confirmed/to_l3 (39595/39847/39968/40416); 37670/38998 P2 park
+- 抽查 seed 20261201 → 2611.36559 维持 P1/park (q1 asserted→measured_own, q3 judgment→incremental)
+- Day shift selection-025: 2611.22525 发布 (ready 77→78); 2611.26910 QA fail 留本地
