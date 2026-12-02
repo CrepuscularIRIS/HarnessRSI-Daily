@@ -343,3 +343,10 @@
 - L2 inc-l2-34 (6): 4 P3/confirmed/to_l3 (39595/39847/39968/40416); 37670/38998 P2 park
 - 抽查 seed 20261201 → 2611.36559 维持 P1/park (q1 asserted→measured_own, q3 judgment→incremental)
 - Day shift selection-025: 2611.22525 发布 (ready 77→78); 2611.26910 QA fail 留本地
+
+## 2026-12-02 patrol + day shift (glm-5.4[1m])
+- Digest f302be8 (+12 candidates): ingest 12 → corpus 1937→1949 (queue/2026-12-02-1448); L1 inc-l1-28 12/12 (10 to_l2, 1 park 02356 vertical_port P1, 1 OOS 01681 任务内上下文管理)
+- L2 inc-l2-35 (5): 1 P3/confirmed/to_l3 (00733 MESH 失败≠假设错误); 01732 VideoCoEvo P3→P2/incremental; 02376 ADAPT P3/pending_experiment/park (演化态为实验者构造, 无在线检测); 02431 EvalOpt P2/park (Q4 fits)
+- L2 inc-l2-36 (6): 3 P3/confirmed/to_l3 (00693 榜单审计 B 类, 01715 技能 uptake 审计, 02442 Freehand B 类 harness 设计审计); 01040/01258/02290 P2 park
+- 抽查 seed 20261202 → 2612.02356 维持 P1/park，无漏检
+- Day shift selection-026: 40416 TAME / 39968 Measure Then Revise / 39595 六级量表 发布 (ready 78→81)
