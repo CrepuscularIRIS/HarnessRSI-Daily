@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TAME：接受规则就是部署决策——现任锚只管一次，类别损失会累加</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1800px 1350px;margin:0}
+*{box-sizing:border-box}
+:root{--bg:#edf0f4;--ink:#1d2430;--muted:#5f6a7a;--card:#f8fafc;--card2:#e6ebf1;--line:#cfd7e0;
+ --blue:#2f5f9e;--blue-deep:#21446f;--blue-bg:rgba(47,95,158,.10);
+ --rust:#b4512a;--rust-deep:#8a3a1b;--rust-bg:rgba(180,81,42,.10);
+ --teal:#1b7a6a;--teal-deep:#125a4e;--teal-bg:rgba(27,122,106,.10);--amber:#a9761a}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1800px;height:1350px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:38px 50px 30px}
+p{margin:0}
+.head{flex:0 0 auto;margin-bottom:10px}
+.kicker{font-size:13px;letter-spacing:3px;color:var(--blue-deep);font-weight:bold}
+h1{font-size:37px;line-height:1.22;margin:6px 0 6px;letter-spacing:-1px;font-weight:bold;min-height:45px}
+h1 em{font-style:normal;color:var(--rust-deep);background:linear-gradient(transparent 64%,rgba(180,81,42,.20) 64%)}
+.lead{font-size:14.6px;color:#3a4452;line-height:1.55}
+.lead b{color:#000}
+.knobs{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 12px}
+.kn{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:10px;padding:8px 12px;min-height:92px}
+.kn .lt{display:inline-block;font-size:15px;font-weight:bold;color:#fff;background:var(--blue);border-radius:6px;padding:0 8px;margin-right:7px;letter-spacing:1px}
+.kn h4{display:inline;font-size:13.2px;color:var(--ink)}
+.kn p{font-size:11.6px;color:#3a4452;line-height:1.45;margin-top:4px}
+.kn p b{color:var(--rust-deep)}
+.body{flex:0 0 auto;display:flex;flex-direction:column;gap:12px}
+.row{display:grid;gap:14px;min-height:0}
+.r1{grid-template-columns:1.18fr 0.82fr;height:482px}
+.r2{grid-template-columns:1fr 0.95fr 0.9fr;height:468px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.panel h2{font-size:16.5px;margin:0 0 3px;color:#141a24}
+.panel h2 small{font-size:11px;color:var(--muted);font-weight:normal;margin-left:8px;letter-spacing:.3px}
+.panel .sub{font-size:11.8px;color:var(--muted);line-height:1.5;margin-bottom:5px}
+.panel p.t{font-size:12.2px;line-height:1.5;color:#3a4452}
+.panel p.t b{color:#000}
+.chart{width:100%;height:296px;display:block}
+.cap{font-size:11.4px;color:var(--muted);line-height:1.45;margin-top:auto;padding-top:4px}
+.cap b{color:var(--ink)}
+.guar{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0}
+.gc{border:1px solid var(--line);border-radius:10px;padding:7px 11px;background:#fff}
+.gc h4{margin:0 0 2px;font-size:12.8px;color:#141a24}
+.gc h4 i{font-style:normal;display:inline-block;min-width:62px;font-weight:bold;color:var(--blue-deep)}
+.gc p{font-size:11.6px;line-height:1.45;color:#3a4452}
+.gc p b{color:#000}
+.gc.ok{border-color:#9fc7bd;background:var(--teal-bg)}.gc.ok h4 i{color:var(--teal-deep)}
+.gc.bad{border-color:#e3bca9;background:var(--rust-bg)}.gc.bad h4 i{color:var(--rust-deep)}
+.bars{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.br{display:grid;grid-template-columns:142px 1fr 168px;gap:10px;align-items:center;font-size:12px}
+.br .lb{color:#2a3340;line-height:1.2}
+.br .lb span{display:block;font-size:10.4px;color:var(--muted)}
+.br .tr{height:18px;position:relative;background:#e3e8ee;border-radius:4px;overflow:hidden}
+.br .rg{position:absolute;top:0;bottom:0;border-radius:4px}
+.br .rg.k{background:var(--rust)}.br .rg.i{background:#d58a66}.br .rg.s{background:var(--teal)}.br .rg.a{background:#9aa6b4}
+.br .fx{text-align:right;font-variant-numeric:tabular-nums;color:#2a3340;white-space:nowrap;font-size:11.5px}
+.kv{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 11px;margin-top:6px}
+.kv h4{margin:0 0 2px;font-size:12.4px;color:#141a24}
+.kv p{font-size:11.5px;line-height:1.45;color:#3a4452}
+.kv p b{color:#000}
+.kv p .neg{color:var(--rust-deep);font-weight:bold}
+.kv p .pos{color:var(--teal-deep);font-weight:bold}
+.kv.hl{border-color:#9fc7bd;background:var(--teal-bg)}.kv.hl h4{color:var(--teal-deep)}
+.kv.warn{border-color:#e3bca9;background:var(--rust-bg)}.kv.warn h4{color:var(--rust-deep)}
+.lim{display:flex;flex-direction:column;gap:6px;justify-content:flex-start;flex:1}
+.lim .li{display:grid;grid-template-columns:11px 1fr;gap:7px;font-size:11.8px;line-height:1.46;color:#3a4452}
+.lim .li i{color:var(--rust);font-style:normal}
+.lim .li b{color:#000}
+.foot{flex:0 0 auto;font-size:10.6px;color:var(--muted);margin-top:9px;line-height:1.4;display:flex;justify-content:space-between}
+</style></head><body><main>
+<div class="head">
+ <div class="kicker">SELECTION-026 · HARNESSRSI DAILY · 2611.40416 · F2/F5</div>
+ <h1>接受规则就是部署决策：<em>现任锚只管一次，类别损失会累加</em></h1>
+ <p class="lead">自改进循环靠接受规则决定部署哪次改写，多数规则只看平均验证分是否上升、不带保证。TAME 把规则拆成四个旋钮（容差 · 锚 · margin · 评估数据），对<b>任意提议者</b>、对循环中<b>部署过的每个状态</b>给出保证：margin 高于噪声则平均不回落；start / record 锚让每个类别整段运行都不跌破"锚 − (η+ε)"；而常用的 <b>incumbent 锚只约束单次接受</b>，损失随接受次数累加。合成实验在定理条件下 608,743 次接受编辑零失败；实践样本下，缺哪个部件就出哪种失败；LLM 循环里无锚 30 次运行有 <b>13 次在某部署状态丢掉一个类别而均值照涨，结束时一次也看不出来</b>。</p>
+</div>
+<div class="knobs">
+ <div class="kn"><span class="lt">T</span><h4>类别容差 η</h4><p>允许一个类别比锚低多少，与估计误差 ε 一起进入界；η 越宽容忍的瞬时损失越大，但 start / record 门把<b>整段运行的累计损失</b>也压在同一界内。</p></div>
+ <div class="kn"><span class="lt">A</span><h4>锚（与谁比）</h4><p>incumbent = 现任的估计（会往下走）；start = 起点估计（不动）；record = 最佳水平（只升不降）。<b>只有不下移的锚给出整段界。</b></p></div>
+ <div class="kn"><span class="lt">M</span><h4>平均增益 margin</h4><p>接受要求平均增益 ≥ margin 且 margin 高于估计误差：每次接受都抬高真实平均、不回环。认证域 10–20 个标准误，实践域 1–2 个。</p></div>
+ <div class="kn"><span class="lt">E</span><h4>评估数据</h4><p>四个不相交来源：feedback（编辑者全看）/ certification（只放 accept-reject 位）/ test（只用一次）/ search。提议者看得见的数据上的锚<b>"protects nothing"</b>。</p></div>
+</div>
+<div class="body">
+ <div class="row r1">
+  <div class="panel">
+   <h2>同一个循环，三种锚看到的东西不一样<small>§2–3 · T1 / T2 / Proposition 1（图为示意，不对应原文 Figure 1）</small></h2>
+   <p class="sub">纵轴：某个类别的真实分数；横轴：迭代（每个点 = 一次被接受的编辑之后部署的状态）。规则：<b>接受 ⇔ 平均增益 ≥ margin 且每个类别 ≥ 锚 − η</b>。</p>
+   <svg class="chart" viewBox="0 0 1000 296" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+    <rect x="62" y="70" width="540" height="46" fill="rgba(47,95,158,.10)"/>
+    <line x1="62" y1="70" x2="602" y2="70" stroke="#2f5f9e" stroke-width="2.2"/>
+    <line x1="62" y1="116" x2="602" y2="116" stroke="#2f5f9e" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="62" y1="20" x2="62" y2="240" stroke="#9aa6b4" stroke-width="1"/>
+    <line x1="62" y1="240" x2="602" y2="240" stroke="#9aa6b4" stroke-width="1"/>
+    <text x="56" y="74" font-size="11" fill="#2f5f9e" text-anchor="end">起点</text>
+    <text x="56" y="120" font-size="11" fill="#2f5f9e" text-anchor="end">−η−ε</text>
+    <text x="62" y="258" font-size="10.5" fill="#5f6a7a" text-anchor="middle">t0</text>
+    <text x="152" y="258" font-size="10.5" fill="#5f6a7a" text-anchor="middle">t1</text>
+    <text x="242" y="258" font-size="10.5" fill="#5f6a7a" text-anchor="middle">t2</text>
+    <text x="332" y="258" font-size="10.5" fill="#5f6a7a" text-anchor="middle">t3</text>
+    <text x="422" y="258" font-size="10.5" fill="#5f6a7a" text-anchor="middle">t4</text>
+    <text x="512" y="258" font-size="10.5" fill="#5f6a7a" text-anchor="middle">t5</text>
+    <text x="602" y="258" font-size="10.5" fill="#5f6a7a" text-anchor="middle">t6</text>
+    <polyline points="62,70 152,52 242,52 332,52 422,52 512,52 602,52" fill="none" stroke="#1b7a6a" stroke-width="1.6"/>
+    <polyline points="62,70 152,52 242,64 332,78 422,90 512,102 602,114" fill="none" stroke="#1d2430" stroke-width="2.6"/>
+    <polyline points="62,64 152,46 242,58 332,72 422,84 512,96 602,108" fill="none" stroke="#8a94a3" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <circle cx="62" cy="70" r="4" fill="#1d2430"/><circle cx="152" cy="52" r="4" fill="#1d2430"/><circle cx="242" cy="64" r="4" fill="#1d2430"/>
+    <circle cx="332" cy="78" r="4" fill="#1d2430"/><circle cx="422" cy="90" r="4" fill="#1d2430"/><circle cx="512" cy="102" r="4" fill="#1d2430"/><circle cx="602" cy="114" r="4" fill="#1d2430"/>
+    <line x1="616" y1="70" x2="616" y2="114" stroke="#b4512a" stroke-width="1.5"/>
+    <line x1="611" y1="70" x2="621" y2="70" stroke="#b4512a" stroke-width="1.5"/>
+    <line x1="611" y1="114" x2="621" y2="114" stroke="#b4512a" stroke-width="1.5"/>
+    <text x="626" y="79" font-size="11" fill="#8a3a1b">累计丢失</text>
+    <text x="626" y="95" font-size="11" fill="#8a3a1b">每步都在 η 内</text>
+    <text x="626" y="111" font-size="11" fill="#8a3a1b">incumbent 门无界</text>
+    <text x="626" y="127" font-size="11" fill="#125a4e">start 门 ≤ η+ε</text>
+    <line x1="642" y1="164" x2="672" y2="164" stroke="#1d2430" stroke-width="2.6"/><text x="680" y="168" font-size="11.5" fill="#1d2430">部署状态的真实类别分（每次接受后上线）</text>
+    <line x1="642" y1="190" x2="672" y2="190" stroke="#8a94a3" stroke-width="1.6" stroke-dasharray="5 4"/><text x="680" y="194" font-size="11.5" fill="#3a4452">incumbent 锚：现任的估计，跟着往下走</text>
+    <line x1="642" y1="216" x2="672" y2="216" stroke="#2f5f9e" stroke-width="2.2"/><text x="680" y="220" font-size="11.5" fill="#21446f">start 锚：起点的估计，不动</text>
+    <line x1="642" y1="242" x2="672" y2="242" stroke="#1b7a6a" stroke-width="1.6"/><text x="680" y="246" font-size="11.5" fill="#125a4e">record 锚：最佳水平，只升不降</text>
+    <rect x="642" y="260" width="30" height="12" fill="rgba(47,95,158,.16)"/><text x="680" y="270" font-size="11.5" fill="#21446f">容差带：锚 − η ± ε（T2 的界）</text>
+    <text x="62" y="288" font-size="11" fill="#5f6a7a">t1 抬高平均并创下新纪录 → record 锚上移；之后每次接受的类别跌幅都小于 η，所以 incumbent 门一路放行，到 t6 已跌到起点带边缘。</text>
+   </svg>
+   <p class="cap"><b>读法：</b>incumbent 锚比较的是"候选 vs 现任"，每次都在容差内，损失却一步步累加（Proposition 1，margin 小时可丢掉分数范围的大部分）；start / record 锚比较的是"候选 vs 一个不下移的水平"，整段运行每个类别都 ≥ 锚 − (η+ε)（T2）。</p>
+  </div>
+  <div class="panel">
+   <h2>四个部件各防一种失败，各有代价<small>§3 Guarantees · §4 Synthetic（认证域）</small></h2>
+   <div class="guar">
+    <div class="gc ok"><h4><i>T1 margin</i>平均不回落、不回环</h4><p>margin 高于估计误差时，每次接受都抬高<b>真实</b>平均，循环不会回到被替换的状态。认证项每次重抽时必须有 margin，否则两个近似等价的状态可以无限互换；用多数类别或 LLM judge 做偏好而非单一分数的规则，即使评估精确也可能永远循环（Condorcet，Prop 4）。</p></div>
+    <div class="gc ok"><h4><i>T2 anchor</i>类别整段不跌破锚</h4><p>start 锚：每个类别、每个部署时刻 ≥ 起点 − (η+ε)，<b>不论接受多少次</b>；record 锚：≥ 最佳水平 − (η+ε)。条件：每次决策用新鲜 i.i.d. 项、被评状态在抽样前固定、只放 accept / reject 位（Prop 2：一个 certification 集可服务多次决策）。</p></div>
+    <div class="gc bad"><h4><i>Prop 1</i>incumbent 锚只管一次</h4><p>每次接受都满足"候选 ≥ 现任 − η"，损失却随接受次数相加；合成实验里即便配上认证 margin、不带锚，仍有类别跌到起点以下 <b>0.60</b>，incumbent 门下 <b>0.50</b>，且随接受编辑数增长。</p></div>
+    <div class="gc"><h4><i>代价</i>更严的锚接受更少</h4><p>整段增益排序 average &gt; incumbent &gt; start &gt; record（相差 ≤0.01；Prop 3）；强冲突下 start 门比 keep-if-better 少 0.13–0.20，三问题里两个的 start / record 门只接受少数编辑。认证 margin 下 n=100 时 <b>18,000 次运行只接受 1 次编辑</b>——margin 是"认证 ⇄ 速度"的旋钮。</p></div>
+   </div>
+  </div>
+ </div>
+ <div class="row r2">
+  <div class="panel">
+   <h2>缺哪个部件，就出哪种失败<small>§4 合成实验 · 实践域（margin 1–2 SE）· Figure 2 / Table 8–10</small></h2>
+   <p class="sub">三个合成问题（技能格 / 连续调参 / ≤40 条规则清单），只换接受规则；"丢类别" = 整段运行中某类别在某个部署时刻低于起点 0.2 以上。强冲突下的运行占比：</p>
+   <div class="bars">
+    <div class="br"><div class="lb">keep-if-better<span>只看平均分上升</span></div><div class="tr"><div class="rg k" style="left:0;width:40%"></div><div class="rg k" style="left:40%;width:58%;opacity:.55"></div></div><div class="fx"><b>40–98%</b> 运行丢类别</div></div>
+    <div class="br"><div class="lb">incumbent 门<span>同样 η，和现任比</span></div><div class="tr"><div class="rg i" style="left:0;width:20%"></div><div class="rg i" style="left:20%;width:38%;opacity:.55"></div></div><div class="fx"><b>20–58%</b> 随决策数增长</div></div>
+    <div class="br"><div class="lb">start / record 门<span>和不下移的锚比</span></div><div class="tr"><div class="rg s" style="left:0;width:1.2%"></div></div><div class="fx"><b>&lt;1%</b> 丢类别</div></div>
+    <div class="br"><div class="lb">average 门<span>只保护平均</span></div><div class="tr"><div class="rg a" style="left:0;width:100%"></div></div><div class="fx">较少，但<b>不是为防它设计的</b></div></div>
+   </div>
+   <p class="cap" style="margin-top:4px">条长按区间上限线性映射（示意），区间为原文。认证域（margin 刚高于 ε，n 从 100 到 20,000 新鲜项/类别）：<b>608,743 次接受编辑无一降低真实平均、无回环、start / record 门无类别超出 T2 的界</b>；代价是评估数据。</p>
+   <div class="kv warn"><h4>结束时看，比运行中安全得多</h4><p>keep-if-better 在运行中丢类别的运行占比最高 <b class="neg">67%</b>，到最终状态仍显示损失的<b>至多 5%</b>——后来的编辑常把损失修回去，<b>只评终态会把每一次中途损失都漏掉</b>。start 门下"比最佳水平低 0.2 以上"最高 66%，record 门至多 2%。</p></div>
+   <div class="kv"><h4>margin 旋钮（无锚、认证规则）</h4><p>无 margin：平均回落 &gt;0.02 的运行<b>几乎每次</b>；1 SE：最高 74%；2 SE：至多 5%，且同一决策数下增益更少。编辑者能记住的验证集上的锚"protects nothing"（Appendix E.3）。</p></div>
+  </div>
+  <div class="panel">
+   <h2>LLM 循环：无锚 13/30 丢类别而均值照涨，终态 0/30 可见<small>§5 anchor test · Table 2 · Figure 3</small></h2>
+   <p class="sub">Qwen3-4B 同时做任务模型与编辑者；Reasoning Gym 六类生成题；起点提示词 0.15–0.60（均 0.39）；每决策编辑者看现任提示词与 12 条 feedback 失败项、写一个修订；每次部署的提示词都在 500 项/类别的 test 集上打分；50 决策 × 每规则 15 次运行。</p>
+   <div class="kv hl"><h4>丢类别（某部署提示词比起点低 0.2 以上）</h4><p>无锚（keep-if-better + average 门，复用 200 项/类别的验证集或认证）：<b class="neg">13 / 30 次运行</b>；start 门与 record 门：<b class="pos">0 / 30</b>；incumbent 门 0/15——但每次运行只接受约 4 次编辑，<b>这个测试分不开 incumbent 与 start</b>（§4 分得开）。套件本身高冲突：100 个编辑提议里 66 个抬高 test 平均同时压低某个类别。</p></div>
+   <div class="kv warn"><h4>损失出现在均值上涨的时候</h4><p>13 次里，损失首次出现的那个提示词的 test 平均<b>都高于起点</b>；其中 7 次它就是<b>第一个被接受的编辑</b>。一例：平均 0.39 → <b>0.61</b>，simple geometry 0.29 → <b>0.08</b>。最终提示词上 30 次运行<b>没有一次</b>仍显示损失——只评终态会全部漏掉。</p></div>
+   <div class="kv"><h4>锚的代价</h4><p>整段增益：keep-if-better <b>+0.44</b>；average 门少 0.04；start 门少 0.06。这是实践域（margin = 两个配对标准误）、一个 4B 模型、一个套件的结果。</p></div>
+  </div>
+  <div class="panel">
+   <h2>读法边界<small>§1 · §8 Limitations · 原文核对</small></h2>
+   <div class="lim">
+    <div class="li"><i>▪</i><div><b>保证只覆盖被测类别。</b>没有类别度量的行为不受保护；冗余也不受测——删掉几道保险中的一道不改分数，TAME 里没有规则会反对。</div></div>
+    <div class="li"><i>▪</i><div><b>需要固定评估器与独立认证项。</b>评估器随系统演化是未来工作；认证项相依时 ε 被低估；某类别 verifier 与规格偏差 ≤δ 时界加 δ；<b>LLM judge 偏差未知则保证失效</b>。</div></div>
+    <div class="li"><i>▪</i><div><b>LLM 证据薄。</b>只在实践域、一个 4B 模型、一个套件、每规则 10–20 次运行；三个实验里两个是为让失败出现而建的压力条件；运行太短，展示不了 incumbent 锚下的累积（合成实验补上了这一段）。</div></div>
+    <div class="li"><i>▪</i><div><b>不是新提议者，也不主张按类别门控一定更好。</b>按平均还是按类别门控是设计选择；TAME 说清每种选择保证什么、花什么。</div></div>
+    <div class="li"><i>▪</i><div><b>原文缓存为节选</b>（research/fulltext/2611.40416.txt）：Appendix C 证明、margin / evaluation test 的 LLM 结果与 §6 不在缓存；海报只引用摘要与 §1–5、§8 可见的数。</div></div>
+    <div class="li"><i>▪</i><div><b>与 ready 池的关系：</b>MetaAct 的 replay 验证门、Masked Erosion 的"验收门只按成功率放行"、Feedback Contract 的"按配对标准误发放分数"各是 TAME 四旋钮里的一个取值；本篇给出的是整段运行、逐类别的界，池内无同类。</div></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="foot"><span>来源：arXiv 2611.40416v1（2026-11-30）TAME: A Unified Acceptance Model for Self-Improvement Loops with Statistical Guarantees · 数字逐项见 SOURCE.md · 版式：浅冷底横版"四旋钮 · 三锚示意图 · 失败对照条 · LLM 锚测试"</span><span>核对 / 制作：glm-5.4[1m] · 2026-12-02 · 视觉 QA 见 QA.md</span></div>
+</main></body></html>

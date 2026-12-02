@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>机器人 agent 递归改进自己的 harness 能爬到第几级：L3 是、L4 未解析、L5 未展示</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1600px 1800px;margin:0}
+*{box-sizing:border-box}
+:root{--bg:#eef1ea;--ink:#1f2620;--muted:#5f6b5a;--card:#f9faf6;--card2:#e6ebe0;--line:#cfd6c9;
+ --moss:#4f7a3f;--moss-deep:#3a5d2d;--moss-bg:rgba(79,122,63,.12);
+ --amber:#b3832a;--amber-deep:#8a631a;--amber-bg:rgba(179,131,42,.14);
+ --rust:#b4502a;--rust-deep:#8a3a1b;--rust-bg:rgba(180,80,42,.10);
+ --slate:#5b6b5a;--slate-bg:rgba(91,107,90,.10)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1600px;height:1800px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:40px 50px 28px}
+p{margin:0}
+.head{flex:0 0 auto;margin-bottom:10px}
+.kicker{font-size:13px;letter-spacing:3px;color:var(--moss-deep);font-weight:bold}
+h1{font-size:35px;line-height:1.22;margin:6px 0 6px;letter-spacing:-1px;font-weight:bold;min-height:86px}
+h1 em{font-style:normal;color:var(--moss-deep);background:linear-gradient(transparent 64%,rgba(79,122,63,.18) 64%)}
+.lead{font-size:15px;color:#3a443a;line-height:1.55}
+.lead b{color:#000}
+.stat{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 12px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:92px}
+.sc .tag{display:inline-block;font-size:11px;font-weight:bold;letter-spacing:1px;color:#fff;border-radius:4px;padding:0 7px;margin-bottom:4px}
+.sc .tag.ok{background:var(--moss)}.sc .tag.q{background:var(--amber)}.sc .tag.no{background:var(--rust)}.sc .tag.n{background:var(--slate)}
+.sc b{display:block;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ink)}
+.sc b i{font-style:normal;color:var(--muted);font-size:14px}
+.sc span{display:block;font-size:11.6px;color:#3a443a;line-height:1.42;margin-top:3px}
+.body{flex:0 0 auto;display:grid;grid-template-columns:452px 1fr;gap:16px;height:1382px}
+.rail{position:relative;display:flex;flex-direction:column;gap:12px;padding-left:26px}
+.rail:before{content:"";position:absolute;left:9px;top:14px;bottom:14px;width:4px;background:linear-gradient(var(--rust),var(--amber),var(--moss),var(--slate));border-radius:2px}
+.rg{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 16px;display:flex;flex-direction:column;overflow:hidden}
+.rg:before{content:"";position:absolute;left:-22px;top:18px;width:14px;height:4px;background:var(--slate)}
+.rg.ok:before{background:var(--moss)}.rg.q:before{background:var(--amber)}.rg.no:before{background:var(--rust)}
+.rg .lv{display:flex;align-items:baseline;gap:10px;margin-bottom:3px}
+.rg .lv b{font-size:27px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.rg .lv h3{margin:0;font-size:16px;color:var(--ink)}
+.rg .lv .vd{margin-left:auto;font-size:12px;font-weight:bold;padding:1px 8px;border-radius:4px;color:#fff}
+.rg.ok .vd{background:var(--moss)}.rg.q .vd{background:var(--amber)}.rg.no .vd{background:var(--rust)}.rg.n .vd{background:var(--slate)}
+.rg p{font-size:13.2px;line-height:1.52;color:#3a443a}
+.rg p b{color:#000}
+.rg p .neg{color:var(--rust-deep);font-weight:bold}
+.rg p .pos{color:var(--moss-deep);font-weight:bold}
+.rg p .warn{color:var(--amber-deep);font-weight:bold}
+.rg .req{font-size:12.2px;color:var(--muted);line-height:1.5;border-left:3px solid var(--line);padding-left:8px;margin:3px 0 4px}
+.rg{flex:1 1 0;min-height:0}.rg.no{flex-grow:2.6}.rg.q{flex-grow:3.3}.rg.ok{flex-grow:3.0}.rg.n{flex:0 0 auto}
+.railtitle{font-size:11.5px;letter-spacing:1px;color:var(--muted);font-weight:bold;margin:-2px 0 -4px}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.pA{height:440px}.pB{height:480px}.pC{height:438px}
+.panel h2{font-size:17.5px;margin:0 0 4px;color:#161c17}
+.panel h2 small{font-size:11px;color:var(--muted);font-weight:normal;margin-left:8px;letter-spacing:.3px}
+.kv{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 12px;margin-top:7px}
+.kv h4{margin:0 0 3px;font-size:13.6px;color:#161c17}
+.kv p{font-size:12.6px;line-height:1.5;color:#3a443a}
+.kv p b{color:#000}
+.kv p .neg{color:var(--rust-deep);font-weight:bold}
+.kv p .pos{color:var(--moss-deep);font-weight:bold}
+.kv p .warn{color:var(--amber-deep);font-weight:bold}
+.kv.ok{border-color:#b5cfa9;background:var(--moss-bg)}.kv.ok h4{color:var(--moss-deep)}
+.kv.q{border-color:#e0c58c;background:var(--amber-bg)}.kv.q h4{color:var(--amber-deep)}
+.kv.no{border-color:#e3bca9;background:var(--rust-bg)}.kv.no h4{color:var(--rust-deep)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lim{display:flex;flex-direction:column;gap:8px;justify-content:flex-start;flex:1}
+.lim .li{display:grid;grid-template-columns:12px 1fr;gap:7px;font-size:12.8px;line-height:1.5;color:#3a443a}
+.lim .li i{color:var(--rust);font-style:normal}
+.lim .li b{color:#000}
+.foot{flex:0 0 auto;font-size:10.6px;color:var(--muted);margin-top:9px;line-height:1.4;display:flex;justify-content:space-between}
+</style></head><body><main>
+<div class="head">
+ <div class="kicker">SELECTION-026 · HARNESSRSI DAILY · 2611.39595 · F1/F3 · 跨仓论文（Embodied 侧亦在池；本仓读 harness-only RSI 的级别判定）</div>
+ <h1>只许改自己的 harness：<em>L3 是、L4 未解析、L5 未展示</em>——harness-only 机器人 RSI 在物理六级量表上的答案</h1>
+ <p class="lead">机器人 agent 的改进仍主要靠人。本文问：当唯一可变的是自己的 harness（冻结 LLM 读到的文本：<b>rules 与引用工具结果的 facts</b>）时，一个机器人 agent 在物理递归自改进的六级量表（Zhou et al., 2026）上能走多远。提议者从失败 episode 写候选 rules / facts，静态门执行 grounding split，配对验证决定提升；所有增益在<b>程序从未见过的技能序列</b>上测量。答案：<b>跨任务，是（L3）</b>；<b>改进"如何改进"，一次提升、三次运行未解析（L4）</b>；<b>验证且安全的递归增益，未展示（L5）</b>。固定请求预算下学到的是请求节约，不是身体。</p>
+</div>
+<div class="stat">
+ <div class="sc"><span class="tag ok">L3 ✓</span><b>18–42 <i>/ 99</i></b><span>五次改进运行保留的 harness 在 99 个留出 episode 上比 H0 多过 18 到 42 个（摘要 / §1）</span></div>
+ <div class="sc"><span class="tag q">L4 ?</span><b>1 <i>次提升 · 3 运行未解析</i></b><span>加 robot-agnostic 门后一次方法改写被提升；新运行留出分更高，但每方法 3 次运行解析不了优势</span></div>
+ <div class="sc"><span class="tag no">L5 ×</span><b>2 <i>vs</i> 0 <i>触桌</i></b><span>被提升方法产出的 harness 在 2 个留出 episode 触桌，原方法 0 个——违反预注册安全标准</span></div>
+ <div class="sc"><span class="tag n">学到的是</span><b>−14–26% <i>请求</i></b><span>robot calls ≥ H0 而模型请求少 14–26%；人工身体描述 H* 帮助甚微（49/51 vs 47/51，无限制下）</span></div>
+</div>
+<div class="body">
+ <div class="rail">
+  <div class="railtitle">物理递归自改进六级量表（Zhou et al., 2026）· 本系统的答案</div>
+  <div class="rg no">
+   <div class="lv"><b>L5</b><h3>验证且安全的递归增益</h3><span class="vd">未展示</span></div>
+   <p class="req">要求：L4 系统 + 独立评估器在受控条件下证实递归增益；验证拒绝违反安全要求的更新；安全规则在改进程序够不到的地方；接受标准在测试前定下。</p>
+   <p><b class="neg">未展示。</b>被提升方法产出的 harness 在 <b>2 个留出 episode 触桌</b>，原始方法产出的 0 个——违反作者<b>预注册</b>的安全标准（§1）。全部 <b>7 次</b>留出触桌都来自改进后的 harness、且来自<b>同一个手指部件</b>：它在工具所报的尖端下方 12 mm，<b>6 次</b>发生在指令尖端高度恰为 12 mm 时。agent 观察不到这一点，所以间隙必须由运动层而不是 harness 来保证（§8）。本文按字面执行量表的安全要求：每条提升规则都带安全条件，每个安全条件在它评判的运行之前固定（§2.2）；L5 的失败是<b>作为结果报告</b>的，不是被藏起来的。</p>
+  </div>
+  <div class="rg q">
+   <div class="lv"><b>L4</b><h3>改进"如何改进"（元级更新，跨任务增益）</h3><span class="vd">未解析</span></div>
+   <p class="req">要求：改进程序能更新自己的阶段并被后续轮次继承；从同一起点、同一预算出发，更新后的程序产出的系统跨任务分更高。</p>
+   <p><b class="warn">两次元层尝试，一次提升。</b>第一次：过程把方法文本写满了<b>这台机器人的操作指令</b>——因为元验证集与训练集<b>共享技能序列</b>，"写机器人"是外环的贪心最优；被一道作者手写、要求方法与机器人无关的静态门拒绝。第二次（门后）：一次改写被提升（产出 harness 在元验证上多过 ≥4 个 episode、区间下界 >0、不更不安全）。<b class="warn">新运行的 harness 在留出集上更高，但每方法 3 次运行，优势未解析。</b></p>
+   <p style="margin-top:4px">门按<b>词汇</b>而非含义区分"学习"与"行动"；v3 方法文本本身也含可被提议者变成行动规则的建议；更强的元提议者可以绕过——<b>元层的学习 / 行动边界如何保护仍是开放问题</b>（§7 / §9）。L4 的提升还曾被基线的低抽样美化，只有在新运行的留出检验上才显出来（§5.5 / §9）。候选方法按<b>其产出的 harness</b>在元验证上的通过数与安全性评分（§5.4）——改进器只按产物被打分。</p>
+  </div>
+  <div class="rg ok">
+   <div class="lv"><b>L3</b><h3>跨任务自改进（能力级更新）</h3><span class="vd">是</span></div>
+   <p class="req">要求：无人工写入的留存改动 + 在程序未见过的技能序列上测得的增益 + 噪声已测量的比较。</p>
+   <p><b class="pos">是。</b>五次改进运行保留的 harness 在 99 个留出 episode 上比 H0 <b class="pos">多过 18 到 42 个</b>。例：模拟器在第二次放置后把顶上的方块移走，第一次运行（过程 v3）学到的 harness 用 6 次模型请求重建并在第 7 次作答，H0 则耗尽请求（§1，Figure 1）。</p>
+   <p style="margin-top:4px">只有 <b>rules 与 facts</b> 可变：interface card、operating guide、模拟器、过程与基础版逐字节相同；rules ≤12 条 / 2400 字符、不含数字、颜色、物体或任务名；facts 的每个数字须逐字（或按所写精度取整）出现在它引用的工具结果里（<b>grounding split</b>，§4）。提议者拿到的是训练失败的 dossier（工具调用与结果、检查器发现、推理末尾、最终回复、episode 如何结束），加上用请求最少的三次成功、预算与上次两个候选的去向，写出完整的新 rules / facts 与理由；被拒的候选让 harness 保持不变。</p>
+  </div>
+  <div class="rg n">
+   <div class="lv"><b>L0–L2</b><h3>基座（本文不单独评级）</h3><span class="vd">定义</span></div>
+   <p>L0 无自主留存改动（含依赖人工干预或标注）；L1 / L2 为同任务上的能力级 / 元级更新。本文的问题按 L3 / L4 / L5 各需自己的证据拆开；实验者在运行间对过程 v1–v3 的改动算设计工作、不计入 L2 / L4（§2.3）。模型冻结 → 量表里的权重集合为空，所有留存改动都是 harness 文本，可逐行审读；所有 grounding 在 MuJoCo 中，定义允许，但真机不在主张内（§2.3）。</p>
+  </div>
+ </div>
+ <div class="col">
+  <div class="panel pA">
+   <h2>什么让一个级别主张可核查<small>§5 Evaluation protocol</small></h2>
+   <div class="two">
+    <div class="kv"><h4>按技能序列切分</h4><p>训练 / 验证 / 元验证共用 6 个多步族（种子不同）；评估器与 final 集用另外 <b>11 个族</b>（5 个接近某训练族、6 个为其它）；无种子跨集——"跨任务"= 程序没见过的技能序列。</p></div>
+    <div class="kv"><h4>先测噪声，再定能看见多大的增益</h4><p>H0 三次重复 <b>30 / 30 / 31</b>（/51）但 <b>20/51 翻转</b>，单题翻转概率 ≈<b>0.26</b>。80% 功效下可检测最小增益：33 题一次 ≈25pp、三次 ≈14pp、验证集三次 ≈17pp → 每版本每集跑三次、按任务配对、90% bootstrap（2000 次）。</p></div>
+   </div>
+   <div class="two">
+    <div class="kv q"><h4>提升规则宽松，结论靠留出</h4><p>候选在验证集多过 <b>≥3 个 episode</b> 且不更不安全即提升——无真实效应的候选约 <b class="warn">28%</b> 通过；作者明示规则宽松，<b>一切主张以留出集为准</b>。元层：≥4 个、区间下界 >0。</p></div>
+    <div class="kv"><h4>结论性 episode 与预注册</h4><p>只有被判成功 / 失败 / 不安全的 episode 计数，基础设施故障重跑不计失败——首轮 <b>30 个</b> API 故障 episode 曾被计为失败。第二次元层尝试与留出检验的标准在运行前提交；但过程 v1–v3 由实验者在运行间设计、<b>部分在看到留出结果之后</b>，final 集只跑了 5 次运行中的 3 次。</p></div>
+   </div>
+   <div class="kv"><h4>预算：让改进有空间，也塑形了能学到什么（§5.2）</h4><p>无限制时 H0 已解 47/51、人工身体描述 H* 49/51——任何程序都量不出增益；10 次请求 20/51；<b>14 次请求 30/51</b>（多步族 48%），在任何改进运行前与 H0 一起冻结。该预算下 H0 的 <b>57 个评估器失败全部是请求耗尽</b>——增益 = 在固定请求数内完成更多。每个 episode 带 harness / executor / 模型 / 模拟器版本串，不同条件的 episode 从不合并。</p></div>
+  </div>
+  <div class="panel pB">
+   <h2>爬到哪、为什么停：三个发现<small>§1 · §6–§9（§6–8 不在缓存，数值来自摘要 / §1 / §9 的一致转述）</small></h2>
+   <div class="two">
+    <div class="kv ok"><h4>① 请求节约，不是具身知识</h4><p>固定请求预算下，保留的 harness 做的 <b>robot calls ≥ H0</b>，模型请求却少 <b class="pos">14–26%</b>；人工写的身体描述 H* 帮助甚微。节约在<b>斟酌</b>而不在时间；且<b class="neg">没有迁移到试过的另一个执行器模型</b>（§6）——收益属于模型与机器人的配对。</p></div>
+    <div class="kv q"><h4>② 放任不管，元层会漂向身体</h4><p>第一次元层尝试把方法文本写满操作指令：元验证与训练<b>共享技能序列</b>，"写机器人"是外环的贪心最优。只有一道要求方法对任何机器人都成立的门把改动留在了"学习"层（§7）；门分的是词汇不是含义。</p></div>
+   </div>
+   <div class="kv no"><h4>③ 工具看不见的安全事实必须被保护</h4><p>改进让 agent 动得更多、动得更低，而工具藏起了夹爪身体的位置。只收"引用工具结果"的事实门收不进工具不上报的东西；奖励更少请求的目标也不会奖励避免隐性接触所需的额外观测或裕度——<b class="neg">这类约束要放在运动层，不能交给 harness</b>（§8）。</p></div>
+   <div class="kv"><h4>作者对"为什么停"的自我限定（§9）</h4><p>"请求节约非身体知识"由设计塑形：预算留了改进空间、H0 在该预算下的失败全是请求耗尽、方法文本本来就要求省请求——这是"这个程序在这个判据下找到了什么"，<b>不是 harness-only agent 一般能学到什么</b>。仿真臂精确跟踪指令，整个抓放可开环一次请求完成；真机上滑移与跟踪误差可能让被省掉的观测值得成本。请求花得合理后内环即平台，更好的方法只能表现为小预算下的可靠性。</p></div>
+   <div class="kv"><h4>④ 协议本身救回了两个读法（§9）</h4><p>首轮 <b>30 个</b>以 API 故障结束的 episode 曾被计为任务失败、扭曲了比较，"结论性 episode"核算才暴露；L4 的提升被基线的低抽样美化，只有在新运行的留出检验上才测得出。作者自述多数工程量花在"让主张可核查"上，而不是过程本身。</p></div>
+  </div>
+  <div class="panel pC">
+   <h2>读法边界<small>§2 · §9 · 原文核对</small></h2>
+   <div class="lim">
+    <div class="li"><i>▪</i><div><b>全在仿真</b>（MuJoCo 数字孪生）；对真机无主张；定义允许物理仿真器，但没有任何证据表明增益能迁到真臂。</div></div>
+    <div class="li"><i>▪</i><div><b>评估器集对过程设计部分泄漏</b>（v1–v3 部分在看到留出结果后设计），final 集只覆盖 5 次运行中的 3 次；若 §6 的 final 集增益明显小于评估器集，L3 幅度需下调，"请求节约非身体能力"的判断不变。</div></div>
+    <div class="li"><i>▪</i><div><b>缓存为节选</b>（research/fulltext/2611.39595.txt）：§6–8（三级结果表、请求节约与迁移实验、安全分析）与 §7 不在缓存，§4 Promotion 与 §9 Limitations 尾部截断；海报只引摘要 / §1 / §2 / §3 / §5 / §9 可见之数。</div></div>
+    <div class="li"><i>▪</i><div><b>本仓读法：</b>只读 harness-only RSI 的级别判定、元层漂移与可核查协议；运动层保护、真机迁移等机器人侧问题归 Embodied 侧（跨仓论文，两侧各取所需）。</div></div>
+    <div class="li"><i>▪</i><div><b>与 ready 池的关系：</b>TinyAstral（演化的机器人 harness 换规划器仍有效）——本文的请求节约<b>未</b>迁移到另一执行器，但设置不同（固定请求预算下的节约 vs 换规划器）；Agentic Robotics 受控研究看状态表示与反馈粒度，本文看的是改进程序本身的级别判定。</div></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="foot"><span>来源：arXiv 2611.39595v1（2026-11-29）How Far Can a Robot Agent Recursively Improve Its Own Harness? · 数字逐项见 SOURCE.md · 版式：浅青竖版"六级阶梯 · 可核查协议 · 三个发现"</span><span>核对 / 制作：glm-5.4[1m] · 2026-12-02 · 视觉 QA 见 QA.md</span></div>
+</main></body></html>

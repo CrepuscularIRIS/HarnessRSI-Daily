@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Measure Then Revise：harness 演化学到的是算力路由，不是提示词</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1800px 1350px;margin:0}
+*{box-sizing:border-box}
+:root{--bg:#141c26;--ink:#e6ecf3;--muted:#9fabb9;--card:#1b2532;--card2:#223040;--line:#2f3b4a;
+ --amber:#e6b04a;--amber-deep:#f0c46a;--cyan:#5ad0dc;--cyan-deep:#8fe3ec;--coral:#e8785f;--coral-deep:#f09a86;--green:#7fd1a4}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1800px;height:1350px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:38px 50px 28px}
+p{margin:0}
+.head{flex:0 0 auto;margin-bottom:10px}
+.kicker{font-size:13px;letter-spacing:3px;color:var(--amber);font-weight:bold}
+h1{font-size:35px;line-height:1.22;margin:6px 0 6px;letter-spacing:-1px;font-weight:bold;min-height:43px}
+h1 em{font-style:normal;color:var(--cyan-deep);background:linear-gradient(transparent 64%,rgba(90,208,220,.18) 64%)}
+.lead{font-size:14.4px;color:#c3cdd9;line-height:1.55}
+.lead b{color:#fff}
+.body{flex:0 0 auto;display:flex;flex-direction:column;gap:12px}
+.row{display:grid;gap:14px;min-height:0}
+.r1{grid-template-columns:1.45fr 0.55fr;height:566px}
+.r2{grid-template-columns:1.1fr 0.95fr 0.85fr;height:515px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.panel h2{font-size:16.5px;margin:0 0 3px;color:#fff}
+.panel h2 small{font-size:11px;color:var(--muted);font-weight:normal;margin-left:8px;letter-spacing:.3px}
+.panel .sub{font-size:11.8px;color:var(--muted);line-height:1.5;margin-bottom:5px}
+.panel p.t{font-size:12.2px;line-height:1.5;color:#c3cdd9}
+.panel p.t b{color:#fff}
+.map{width:100%;height:490px;display:block}
+.cap{font-size:11.4px;color:var(--muted);line-height:1.45;margin-top:auto;padding-top:4px}
+.cap b{color:var(--ink)}
+.deco{width:100%;height:300px;display:block}
+.kv{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 11px;margin-top:7px}
+.kv h4{margin:0 0 2px;font-size:12.4px;color:#fff}
+.kv p{font-size:11.5px;line-height:1.45;color:#c3cdd9}
+.kv p b{color:#fff}
+.kv p .neg{color:var(--coral-deep);font-weight:bold}
+.kv p .pos{color:var(--cyan-deep);font-weight:bold}
+.kv p .warn{color:var(--amber-deep);font-weight:bold}
+.kv.hl{border-color:#3f6d73;background:rgba(90,208,220,.08)}.kv.hl h4{color:var(--cyan-deep)}
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:2px}
+.st{background:var(--card2);border:1px solid var(--line);border-top:3px solid var(--cyan);border-radius:9px;padding:8px 10px}
+.st .n{display:inline-block;font-size:11px;font-weight:bold;color:#141c26;background:var(--cyan);border-radius:4px;padding:0 6px;margin-bottom:4px}
+.st h4{margin:0 0 3px;font-size:12.6px;color:#fff}
+.st p{font-size:11.3px;line-height:1.45;color:#c3cdd9}
+.st p b{color:#fff}
+.lim{display:flex;flex-direction:column;gap:6px;justify-content:flex-start;flex:1}
+.lim .li{display:grid;grid-template-columns:11px 1fr;gap:7px;font-size:11.8px;line-height:1.46;color:#c3cdd9}
+.lim .li i{color:var(--amber);font-style:normal}
+.lim .li b{color:#fff}
+.foot{flex:0 0 auto;font-size:10.6px;color:var(--muted);margin-top:9px;line-height:1.4;display:flex;justify-content:space-between}
+</style></head><body><main>
+<div class="head">
+ <div class="kicker">SELECTION-026 · HARNESSRSI DAILY · 2611.39968 · F1/F3</div>
+ <h1>harness 演化在这里学到的是<em>算力路由，不是提示词</em>——预算内留得住的 Python 路由器与"先测再修"</h1>
+ <p class="lead">自动化 harness 自改进改的是冻结模型外的 prompt 与代码，报告常忽略泛化、推理成本与评估噪声。本文在<b>未见任务</b>与 <b>2× executor 输出 token 预算</b>下跑 75 次完整循环、966 个 harness、超过 445,000 次 τ-bench 对话：prompt 指引与执行 guard 在留出任务上只有 <b>−3.0 到 +0.2pp</b>；按阶段分配推理 effort 的 Python 路由器跨五个 proposer 泛化（<b>172/180 胜 root</b>），但 <b>109/180 超预算</b>。"先测再修"把各 reasoning 级别的实测 token 喂回 proposer 去修订而非丢弃：预算违规 <b>38/72 → 2/72</b>，六个种子留出增益全正。但路由器不超过统一 medium effort——<b>harness 演化在这里主要是自动化的、免训练的算力校准</b>。</p>
+</div>
+<div class="body">
+ <div class="row r1">
+  <div class="panel">
+   <h2>预算地图：什么泛化、什么超预算、修完落在哪<small>§3.1 · §5.1–5.3 · §6（示意图：点位与刻度为示意，计数为原文聚合数）</small></h2>
+   <svg class="map" viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+    <rect x="70" y="30" width="550" height="300" fill="rgba(255,255,255,.025)"/>
+    <line x1="276.3" y1="30" x2="276.3" y2="330" stroke="#e6b04a" stroke-width="1.8" stroke-dasharray="7 5"/>
+    <text x="282.3" y="44" font-size="11" fill="#e6b04a">2× root 输出 token 预算线</text>
+    <text x="270.3" y="61" font-size="10.5" fill="#9fabb9" text-anchor="end">预算内</text>
+    <text x="282.3" y="61" font-size="10.5" fill="#9fabb9">超预算</text>
+    <line x1="70" y1="330" x2="620" y2="330" stroke="#4a5768" stroke-width="1.2"/>
+    <line x1="70" y1="30" x2="70" y2="330" stroke="#4a5768" stroke-width="1.2"/>
+    <line x1="70" y1="270" x2="620" y2="270" stroke="#3a4656" stroke-width="1"/>
+    <line x1="104.4" y1="330" x2="104.4" y2="335" stroke="#4a5768"/><text x="104.4" y="349" font-size="10.5" fill="#9fabb9" text-anchor="middle">1.0×</text><line x1="276.3" y1="330" x2="276.3" y2="335" stroke="#4a5768"/><text x="276.3" y="349" font-size="10.5" fill="#9fabb9" text-anchor="middle">2.0×</text><line x1="448.1" y1="330" x2="448.1" y2="335" stroke="#4a5768"/><text x="448.1" y="349" font-size="10.5" fill="#9fabb9" text-anchor="middle">3.0×</text><line x1="620" y1="330" x2="620" y2="335" stroke="#4a5768"/><text x="620" y="349" font-size="10.5" fill="#9fabb9" text-anchor="middle">4.0×</text><line x1="65" y1="330" x2="70" y2="330" stroke="#4a5768"/><text x="60" y="333.5" font-size="10.5" fill="#9fabb9" text-anchor="end">-5</text><line x1="65" y1="270" x2="70" y2="270" stroke="#4a5768"/><text x="60" y="273.5" font-size="10.5" fill="#9fabb9" text-anchor="end">0</text><line x1="65" y1="210" x2="70" y2="210" stroke="#4a5768"/><text x="60" y="213.5" font-size="10.5" fill="#9fabb9" text-anchor="end">+5</text><line x1="65" y1="150" x2="70" y2="150" stroke="#4a5768"/><text x="60" y="153.5" font-size="10.5" fill="#9fabb9" text-anchor="end">+10</text><line x1="65" y1="90" x2="70" y2="90" stroke="#4a5768"/><text x="60" y="93.5" font-size="10.5" fill="#9fabb9" text-anchor="end">+15</text><line x1="65" y1="30" x2="70" y2="30" stroke="#4a5768"/><text x="60" y="33.5" font-size="10.5" fill="#9fabb9" text-anchor="end">+20</text>
+    <circle cx="153.7" cy="272.6" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="81.7" cy="301" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="162.8" cy="284.4" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="155.4" cy="280.3" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="137" cy="297.7" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="120" cy="300.6" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="145.2" cy="268.1" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="160.5" cy="269.1" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="135" cy="292.2" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="116.8" cy="298.9" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="163.6" cy="270.7" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="141" cy="286" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="158.5" cy="298.3" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="81.4" cy="299.9" r="4.2" fill="#e8785f" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="130.2" cy="108.8" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="155.9" cy="124" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="190.3" cy="116" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="207.5" cy="110.4" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="233.3" cy="184.9" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="259.1" cy="120.9" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="267.7" cy="185.8" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="293.4" cy="159.5" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="310.6" cy="137" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="327.8" cy="170.1" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="345" cy="219.9" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="370.8" cy="112.7" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="396.6" cy="178.9" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="422.3" cy="177.1" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="448.1" cy="136.9" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="465.3" cy="228.5" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="491.1" cy="149.3" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="516.9" cy="181.1" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="534.1" cy="234.5" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="551.3" cy="220.5" r="4.6" fill="#e6b04a" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="147.3" cy="122.8" r="5" fill="#5ad0dc" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="173.1" cy="103.9" r="5" fill="#5ad0dc" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="198.9" cy="146.4" r="5" fill="#5ad0dc" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="216.1" cy="162.6" r="5" fill="#5ad0dc" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="241.9" cy="158.4" r="5" fill="#5ad0dc" stroke="#141c26" stroke-width="0.8"/>
+    <circle cx="264.2" cy="106.5" r="5" fill="#5ad0dc" stroke="#141c26" stroke-width="0.8"/>
+    <polyline points="104.4,262 112.4,270 104.4,278 96.4,270" fill="#f2f5f8" stroke="#141c26" stroke-width="0.8"/><text x="117.4" y="260.0" font-size="10.5" font-weight="bold" fill="#f2f5f8">L</text>
+    <polyline points="224.7,130 232.7,138 224.7,146 216.7,138" fill="#f2f5f8" stroke="#141c26" stroke-width="0.8"/><text x="237.7" y="128.0" font-size="10.5" font-weight="bold" fill="#f2f5f8">M</text>
+    <polyline points="482.5,106 490.5,114 482.5,122 474.5,114" fill="#f2f5f8" stroke="#141c26" stroke-width="0.8"/><text x="495.5" y="104.0" font-size="10.5" font-weight="bold" fill="#f2f5f8">H</text>
+    <text x="79" y="226" font-size="10.5" fill="#f2f5f8">root = 统一 low effort（L）</text>
+    <text x="345" y="378" font-size="10.5" fill="#9fabb9" text-anchor="middle">executor 输出 token（相对 root 的倍数，示意刻度）</text>
+    <text x="20" y="180" font-size="10.5" fill="#9fabb9" text-anchor="middle" transform="rotate(-90 20 180)">留出任务增益（pp，示意刻度）</text>
+    <circle cx="652" cy="46" r="5" fill="#e8785f"/><text x="664" y="50" font-size="11.2" fill="#e6ecf3">prompt 指引 / 执行 guard（6 设置）</text>
+    <text x="664" y="66" font-size="10.8" fill="#9fabb9">留出 −3.0 … +0.2pp；候选平均不胜父代</text>
+    <circle cx="652" cy="92" r="5" fill="#e6b04a"/><text x="664" y="96" font-size="11.2" fill="#e6ecf3">开环 Python 路由器（5 个 proposer）</text>
+    <text x="664" y="112" font-size="10.8" fill="#9fabb9">172/180 胜 root；109/180 超预算</text>
+    <circle cx="652" cy="138" r="5" fill="#5ad0dc"/><text x="664" y="142" font-size="11.2" fill="#e6ecf3">measure-then-revise（GLM-5.3 六种子）</text>
+    <text x="664" y="158" font-size="10.8" fill="#9fabb9">预算违规 38/72 → 2/72；留出 +11.6±2.9</text>
+    <polyline points="652,181 657,187 652,193 647,187" fill="#f2f5f8"/><text x="664" y="191" font-size="11.2" fill="#e6ecf3">L / M / H = 统一 low / medium / high effort</text>
+    <text x="664" y="207" font-size="10.8" fill="#9fabb9">M 为预算内参考：与路由器配对比较无显著差异</text>
+    <line x1="646" y1="222" x2="658" y2="222" stroke="#e6b04a" stroke-width="1.8" stroke-dasharray="5 3"/><text x="664" y="226" font-size="11.2" fill="#e6ecf3">预算 = 2 × root 平均输出 token / episode</text>
+    <text x="646" y="248" font-size="10.6" fill="#9fabb9">点位与刻度为示意，只标注原文给出的聚合计数</text>
+    <text x="646" y="264" font-size="10.6" fill="#9fabb9">（原文 Figure 4/6 的逐 harness 散点不在缓存）</text>
+    <text x="646" y="292" font-size="11" fill="#e6ecf3">每循环 4 轮 × 3 候选 + root = 13 个 harness</text>
+    <text x="646" y="310" font-size="11" fill="#e6ecf3">75 次完整循环 · 966 个 harness · &gt;445,000 次对话</text>
+    <text x="646" y="328" font-size="11" fill="#e6ecf3">提议者与候选选择都碰不到留出奖励</text>
+    <text x="646" y="346" font-size="11" fill="#e6ecf3">执行器 gpt-oss-120b（冻结）· τ-bench retail</text>
+   </svg>
+   <p class="cap"><b>读法：</b>留出增益为正的候选几乎都来自"把 reasoning effort 分配到不同阶段"的可执行代码，而不是 prompt 文字；开环生成的路由器有六成落在预算线右侧，只能丢弃重采样——<b>cap loss（超预算丢掉的潜在改进）是主要损失</b>。先测再修把修订后的路由器留在预算内，六个种子全部为正。</p>
+  </div>
+  <div class="panel">
+   <h2>增益去哪了：三段分解<small>§3.2 · Figure 1</small></h2>
+   <p class="sub">同一份评估档案上定义两个 oracle：<b>无约束 oracle</b> = 全部候选中的最大留出增益；<b>合格 oracle</b> = 预算内候选中的最大增益。shipped 增益 = 无约束 − cap loss − selection loss。</p>
+   <svg class="deco" viewBox="0 0 440 300" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+    <text x="150" y="20" font-size="10.5" fill="#9fabb9" text-anchor="middle">无约束 oracle</text>
+    <text x="150" y="38" font-size="10.5" fill="#9fabb9" text-anchor="middle">（全部候选中的最大留出增益）</text>
+    <rect x="110" y="48" width="80" height="70" fill="#e6b04a"/>
+    <rect x="110" y="118" width="80" height="44" fill="#5c6a7c"/>
+    <rect x="110" y="162" width="80" height="70" fill="#5ad0dc"/>
+    <line x1="196" y1="118" x2="196" y2="232" stroke="#9fabb9" stroke-width="1"/>
+    <line x1="192" y1="118" x2="200" y2="118" stroke="#9fabb9" stroke-width="1"/><line x1="192" y1="232" x2="200" y2="232" stroke="#9fabb9" stroke-width="1"/>
+    <text x="206" y="178" font-size="10.8" fill="#e6ecf3">合格 oracle</text>
+    <line x1="90" y1="232" x2="90" y2="162" stroke="#9fabb9" stroke-width="1"/>
+    <line x1="86" y1="162" x2="94" y2="162" stroke="#9fabb9" stroke-width="1"/><line x1="86" y1="232" x2="94" y2="232" stroke="#9fabb9" stroke-width="1"/>
+    <text x="82" y="200" font-size="10.8" fill="#e6ecf3" text-anchor="end">shipped</text>
+    <line x1="110" y1="236" x2="190" y2="236" stroke="#4a5768" stroke-width="1.2"/>
+    <text x="150" y="250" font-size="10.5" fill="#9fabb9" text-anchor="middle">root（0）</text>
+    <rect x="110" y="262" width="14" height="10" fill="#e6b04a"/><text x="130" y="271" font-size="10.8" fill="#e6ecf3">cap loss：候选超预算而丢掉的潜在改进</text>
+    <rect x="110" y="280" width="14" height="10" fill="#5c6a7c"/><text x="130" y="289" font-size="10.8" fill="#e6ecf3">selection loss：最佳合格候选 − 按 search 分选出的</text>
+   </svg>
+   <div class="kv"><h4>为什么 prompt / guard 不泛化（§5.1，1,380 条 root episode）</h4><p>① retail 训练任务总带 order ID 且无条件请求，测试任务里有省略 order ID、带条件请求的；② 即便在匹配划分上，修失败任务的规则同时压低原本成功任务；③ pre-write guard 只在 agent 要写库时介入，往往在错误计划已成形并已告知用户之后——<b class="neg">36 个候选里 32 个</b> guarded-task 表现退化。</p></div>
+   <div class="kv hl"><h4>为什么路由器难守预算（§4.2）</h4><p>路由器的成本取决于规则被触发的频率，静态轨迹与旧候选成本都给不出新路由器的运行时成本；high-effort 回合约 <b>673</b> 输出 token，medium 约 <b>255</b>。在 search 任务上贴着预算的路由器，到未见任务上常超。</p></div>
+  </div>
+ </div>
+ <div class="row r2">
+  <div class="panel">
+   <h2>先测再修：把实测成本喂回去，而不是丢弃重采样<small>§4.2 Algorithm 1 · §5.4.1 · Table 3（流程为示意）</small></h2>
+   <p class="sub">所有校准决策只用 search 划分；<b>留出观测从不参与修订</b>。对照 discard-and-resample：拒掉超预算草稿、最多两次重采样、不告诉 proposer 哪条规则花得多。</p>
+   <div class="steps">
+    <div class="st"><span class="n">1</span><h4>初始成本筛选</h4><p>50 个 search 任务各跑 1 次 rollout；平均输出 token 超阈值即触发修订，<b>省掉其余两次</b>（该草稿 2/3 的 search episode）。</p></div>
+    <div class="st"><span class="n">2</span><h4>完整 search 评估</h4><p>通过初筛的补齐到 <b>150 个 search episode</b>；均值超过留有安全裕度的阈值仍触发修订，降低在未见任务上超预算的风险。</p></div>
+    <div class="st"><span class="n">3</span><h4>测量引导修订</h4><p>proposer 收到路由器代码、<b>各 reasoning 级别的实测 token</b>、各级别分配的回合数、重生成频率；朝目标修订并尽量保留原策略，<b>最多三次</b>。</p></div>
+   </div>
+   <div class="kv hl" style="margin-top:8px"><h4>效果（GLM-5.3，六种子 / 方法，search-only 选择）</h4><p>预算违规 <b class="warn">38/72 → 2/72</b>；浪费的 search episode <b class="pos">−53%</b>；六个修订种子留出增益全正，<b class="pos">+11.6 ± 2.9</b> vs discard-and-resample <b>+5.4 ± 6.4</b>。72 个初稿里 64 个触发修订，初稿 token 最高达 root 的若干倍（倍数在缓存中丢失）。</p></div>
+   <div class="kv"><h4>路由器接口（§4.1）</h4><p>route(stage, info, ctx)，≤150 行 Python，评估前检查语法与签名；Turn 阶段按步数 / 最近消息 / 已完成写操作 / 出错情况分 low / medium / high；Call 阶段在 low 或 medium 的响应含工具调用时可<b>重生成一次</b>更高 effort，两份响应的 token 都计入预算；不能访问环境状态、工具实现、领域策略或评测结果。</p></div>
+  </div>
+  <div class="panel">
+   <h2>演化学到的是什么：不超过统一 medium effort<small>§6 · Figure 6 · Table 2 / 4 / 15</small></h2>
+   <div class="kv hl"><h4>路由器 ≈ 统一 medium，而非更高效</h4><p>GLM-5.3 上先测再修的均值增益与统一 medium effort 在<b>同样 token</b> 下比较，65 个留出任务配对检验<b>未确立显著差异</b>；从统一 medium 起步演化在两种 cap 下<b class="neg">都退化</b>；离线 TF-IDF 开场消息分类器追踪同样的成本–精度趋势。作者结论：harness 演化在此"acts primarily as automated, training-free compute calibration"。</p></div>
+   <div class="kv"><h4>三个复现的学习型分配器（Table 4）</h4><p>Confidence-Turn 用 token log 概率；BAAR-Turn 在 search episode 上训 ModernBERT，验证 AUC 一般，一个种子在留出超 cap；CPO-RL-Turn 的三个种子分别塌向统一 medium / 初始策略 / 统一 low，而不是一致的状态依赖路由。</p></div>
+   <div class="kv"><h4>成立条件：执行器要对算力有响应</h4><p>三个额外执行器（Qwen3.8-27B、Inkling 2 Small、gpt-oss-20b）对更高统一 effort <b class="neg">无显著改进</b>——自适应 effort 路由需要"准确率随推理算力增加而上升"的执行器。τ-bench airline 开环搜索复现了留出增益与预算违规；更强的 proposer 多数精度提升在第 1 轮，之后几轮主要改善预算合规。</p></div>
+   <div class="kv"><h4>留出与噪声（§3.1 / §3.3）</h4><p>实验前切分 search / held-out，提议者与候选选择都碰不到留出奖励与留出 token；root 跑 12 次估计翻转率与留出标准误（具体数值在缓存中丢失），报告跨种子均值 ± 标准差与任务配对 t。</p></div>
+  </div>
+  <div class="panel">
+   <h2>读法边界<small>§1 · §6 · 原文核对</small></h2>
+   <div class="lim">
+    <div class="li"><i>▪</i><div><b>主结论是判断不是方法：</b>在这个设置里，演化的收益主要是自动校准算力分配，<b>没有超过统一 medium 的效率</b>；measure-then-revise 解决的是预算合规，不是精度上限。</div></div>
+    <div class="li"><i>▪</i><div><b>成本账不完整：</b>提议者自身的 optimizer token 在缓存中未见单独核算（Appendix A 不在缓存）；若路由器设置的 proposer 成本远高于 prompt 设置，"自动校准"的成本优势要重新表述。</div></div>
+    <div class="li"><i>▪</i><div><b>范围：</b>主实验单一执行器 gpt-oss-120b、τ-bench retail 115 个测试任务（65 个留出）；路由器按 proposer 分别搜索，无跨执行器单一路由器；三个额外执行器无 effort 响应。</div></div>
+    <div class="li"><i>▪</i><div><b>三 proposer 扫描与回顾性比较</b>用 combined-cost eligibility（3 种子），六种子主比较用 search-only；两者口径不同，作者已标。</div></div>
+    <div class="li"><i>▪</i><div><b>缓存为节选</b>（research/fulltext/2611.39968.txt）：§3.3 翻转率、§5.2 各 effort 的 pp 与 token、§6 配对比较的两个均值与 p 均为行内数学、在 HTML→文本时丢失；§5.4 在 5.4.1 处截断；Appendix A–D 不在缓存。海报只引可见数值；L2 子卡证据提到的"修订目标 1.5×"在缓存中不可见，未引。</div></div>
+    <div class="li"><i>▪</i><div><b>与 ready 池的关系：</b>BiPA（增益来自多出的回合而非文本长度）、Memory Tax（对齐检索量再比）同属"先对齐算力再读增益"；本篇新增的是预算作为约束进入循环（先测再修）、三段增益分解、以及"路由器 ≈ 统一 medium"的匹配预算对照。</div></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="foot"><span>来源：arXiv 2611.39968v1（2026-11-29）Measure Then Revise: Budgeted Compute Routers From a Harness Self-Improvement Loop · 数字逐项见 SOURCE.md · 版式：深底横版"预算地图 · 三段分解 · 先测再修三步 · 统一 effort 对照"</span><span>核对 / 制作：glm-5.4[1m] · 2026-12-02 · 视觉 QA 见 QA.md</span></div>
+</main></body></html>
