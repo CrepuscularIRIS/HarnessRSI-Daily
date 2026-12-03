@@ -350,3 +350,10 @@
 - L2 inc-l2-36 (6): 3 P3/confirmed/to_l3 (00693 榜单审计 B 类, 01715 技能 uptake 审计, 02442 Freehand B 类 harness 设计审计); 01040/01258/02290 P2 park
 - 抽查 seed 20261202 → 2612.02356 维持 P1/park，无漏检
 - Day shift selection-026: 40416 TAME / 39968 Measure Then Revise / 39595 六级量表 发布 (ready 78→81)
+
+## 2026-12-03 patrol + day shift (glm-5.4[1m])
+- Digest 9204265 (+10 candidates): ingest 10 → corpus 1949→1959 (queue/2026-12-03-1345); L1 inc-l1-29 10/10 (9 to_l2, 1 OOS 03504 COS 任务内编排无留存)
+- L2 inc-l2-37 (4): 0 to_l3; 03069 SC2SE P2→P1 (技能学习题与评测题同池 §4.1 原文坐实); 04338 SpatialDarwin P3→P1/vertical_port (harness 演化搬到 VLM 空间任务); 03298 ReMAS / 03366 RACE P2 park (Q4 fits)
+- L2 inc-l2-38 (5): 1 P3/confirmed/to_l3 (02507 零效应改动认证审计, B 类); 02506 MergeReady-Bench P3/pending_material/park (缺 §6/Appendix D); 03221 AutoModelX P2/pending_material/park; 02484/02673 P2 park
+- 抽查 floor(10%×9)=0，池 0
+- Day shift selection-027: 00733 MESH / 02442 Freehand / 00693 榜单审计 发布 (ready 81→84)
