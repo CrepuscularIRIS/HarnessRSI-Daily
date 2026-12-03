@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Freehand：harness 预设对前沿模型是牢笼——给模型一个 shell、自己的记忆、一块表</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1600px 1800px;margin:0}
+*{box-sizing:border-box}
+:root{--bg:#1a2220;--ink:#ece9e2;--muted:#a8ada6;--card:#222c29;--card2:#2a3632;--line:#3c4a46;
+ --amber:#e0a040;--amber-deep:#f2bd60;--amber-bg:rgba(224,160,64,.12);
+ --mint:#6fcfb0;--mint-deep:#8fe0c6;--mint-bg:rgba(111,207,176,.12);
+ --coral:#e8785a;--coral-deep:#f08f74;--coral-bg:rgba(232,120,90,.12);--blue:#7fa7d8}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1600px;height:1800px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:40px 50px 30px}
+p{margin:0}
+.head{flex:0 0 auto;margin-bottom:10px}
+.kicker{font-size:13px;letter-spacing:3px;color:var(--amber);font-weight:bold}
+h1{font-size:36px;line-height:1.22;margin:6px 0;color:#fff8ea;letter-spacing:-1px;font-weight:bold;min-height:90px}
+h1 em{font-style:normal;color:var(--amber-deep)}
+.lead{font-size:14.2px;color:#cfd3cc;line-height:1.55;margin-top:6px}
+.lead b{color:#fff}
+.body{flex:0 0 auto;display:flex;flex-direction:column;gap:12px}
+.row{display:grid;gap:14px;min-height:0}
+.rA{grid-template-columns:1fr;height:444px}
+.rB{grid-template-columns:repeat(3,1fr);height:132px}
+.rC{grid-template-columns:0.95fr 1.05fr;height:496px}
+.rD{grid-template-columns:0.9fr 1.1fr;height:372px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.panel h2{font-size:16.5px;margin:0 0 3px;color:#fff8ea}
+.panel h2 small{font-size:11px;color:var(--muted);font-weight:normal;margin-left:8px;letter-spacing:.3px}
+.panel .sub{font-size:11.8px;color:var(--muted);line-height:1.5;margin-bottom:4px}
+.cap{font-size:11.4px;color:var(--muted);line-height:1.45;margin-top:auto;padding-top:4px}
+.cap b{color:var(--ink)}
+.inv{width:100%;border-collapse:collapse;font-size:12px;margin-top:2px}
+.inv th{font-size:11px;color:var(--amber);font-weight:bold;text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);line-height:1.3}
+.inv td{padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.42;color:#cfd3cc}
+.inv td:first-child{color:#fff8ea;font-weight:bold;white-space:nowrap}
+.inv td b{color:var(--amber-deep)}
+.inv tr:last-child td{border-bottom:none;background:var(--amber-bg)}
+.inv tr:last-child td:first-child{color:var(--amber-deep)}
+.lever{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.lever .tag{display:inline-block;font-size:11.5px;font-weight:bold;color:#1a2220;background:var(--amber);border-radius:6px;padding:0 8px;margin-bottom:4px;align-self:flex-start}
+.lever h3{margin:0 0 3px;font-size:15.5px;color:#fff8ea}
+.lever p{font-size:12px;line-height:1.46;color:#cfd3cc}
+.lever p b{color:var(--amber-deep)}
+.chart{width:100%;height:372px;display:block}
+.bars{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.br{display:grid;grid-template-columns:118px 1fr 150px;gap:10px;align-items:center;font-size:12px}
+.br .lb{color:#fff8ea;line-height:1.2}
+.br .lb span{display:block;font-size:10.4px;color:var(--muted)}
+.br .tr{height:20px;position:relative;background:#2f3b37;border-radius:4px;overflow:hidden}
+.br .rg{position:absolute;top:0;bottom:0;border-radius:4px}
+.br .rg.a{background:var(--amber)}.br .rg.m{background:#5e8f7f}.br .rg.g{background:#6b7a75}
+.br .fx{text-align:right;font-variant-numeric:tabular-nums;color:#fff8ea;white-space:nowrap;font-size:11.5px}
+.br .fx span{color:var(--muted)}
+.kv{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;flex:0 0 auto}
+.kv h4{margin:0 0 2px;font-size:12.6px;color:#fff8ea}
+.kv p{font-size:12.4px;line-height:1.48;color:#cfd3cc}
+.kv p b{color:#fff}
+.kv p .pos{color:var(--mint-deep);font-weight:bold}
+.kv p .neg{color:var(--coral-deep);font-weight:bold}
+.kv.hl{border-color:#8a6a2e;background:var(--amber-bg)}.kv.hl h4{color:var(--amber-deep)}
+.kv.ok{border-color:#3f6a5c;background:var(--mint-bg)}.kv.ok h4{color:var(--mint-deep)}
+.stack{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0}
+.lim{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+.lim .li{display:grid;grid-template-columns:11px 1fr;gap:7px;font-size:12px;line-height:1.45;color:#cfd3cc}
+.lim .li i{color:var(--amber);font-style:normal}
+.lim .li b{color:#fff}
+.foot{flex:0 0 auto;font-size:10.6px;color:var(--muted);margin-top:9px;line-height:1.4;display:flex;justify-content:space-between}
+</style></head><body><main>
+<div class="head">
+ <div class="kicker">SELECTION-027 · HARNESSRSI DAILY · 2612.02442 · F1/F5 · judgment</div>
+ <h1>给模型一个 shell、一份自己的记忆、一块表：<br><em>harness 预设对前沿模型是牢笼</em></h1>
+ <p class="lead">主流 harness 在模型看到任务之前就替它决定了很多事——提示规定方法（A1）、工具套件与超时固定行为（A2）、阈值压缩决定记住什么（A3）。对弱模型这些预设是拐杖，对前沿模型成了牢笼。Freehand 只留一条规则：<b>shell + 可编辑的 transcript.json + 每轮一行资源仪表</b>，其余交给模型。11 个模型–基准设置上同时高于每家第一方 harness（<b>+5.1 分</b>）、便宜 <b>49%</b>、平均最快；同回路消融显示：去掉上下文自管理<b>准确率不变、只贵 7–19%</b>，把 Codex 的提示与工具装回去<b>掉 2.5–3.8 分、贵 53–68%</b>。</p>
+</div>
+<div class="body">
+ <div class="row rA">
+  <div class="panel">
+   <h2>八个 harness 的预设清点：每一条都是任务开始前替模型做的决定<small>How Harnesses Shape Agents · Table 1（源码 + 捕获的 API 请求）</small></h2>
+   <table class="inv">
+    <tr><th>harness</th><th>A1 行为指导（系统提示）</th><th>A2 工具入口数 / 每轮静态前缀</th><th>A3 阈值压缩</th></tr>
+    <tr><td>Codex</td><td>3.3K 词：rg 优先搜索、并行读 / 调用批处理、针对性测试规则</td><td><b>23</b> 个入口（apply_patch、有状态 exec、目标跟踪、view_image…）/ <b>15.1K</b> token</td><td>上下文窗口 90% 触发 LLM 自动摘要</td></tr>
+    <tr><td>Gemini CLI</td><td>3.9K 词：Research–Strategy–Execution 生命周期、Plan–Act–Validate 循环、第 30 轮起 LLM 循环检查器</td><td><b>16</b> 个内置工具 / <b>9.5K</b> token</td><td>阈值压缩 + 256 KiB 以上历史工具响应掩蔽</td></tr>
+    <tr><td>Claude Code</td><td>先读后改、优先专用搜索 / 文件工具而非 Bash、子代理委派标准、运行中反复注入 system-reminder</td><td><b>22</b> 个内置工具 / <b>8.5K</b> token</td><td>接近窗口上限时自动摘要 + 历史工具输出清理</td></tr>
+    <tr><td>DeepSeek Harness</td><td>鼓励并发子代理 / fork 卸载上下文、先读后改、连续 3 / 5 / 8 次相同调用后注入提醒</td><td><b>34</b> 个内置工具（含 7 个编排）/ <b>6.5K</b> token</td><td>工具输出 &gt;8,192 字符剪中段；80% 窗口压力触发结构化摘要（留 16% 尾）</td></tr>
+    <tr><td>OpenCode</td><td>1.5K 词：优先专用工具而非 shell、并行批读、一律 apply_patch、改后验证</td><td><b>10</b> 个内置工具 / <b>5.2K</b> token</td><td>输入溢出时摘要，保留近期 token 尾</td></tr>
+    <tr><td>Pi（轻量）</td><td>规定用 read 而非 cat / sed、edit 做局部替换、write 只用于新文件或整体重写</td><td><b>4</b> 个工具（read / write / edit / bash）/ <b>1.2K</b> token</td><td>阈值触发自动摘要</td></tr>
+    <tr><td>Freehand</td><td><b>200 词</b>：只描述运行循环、接口、上下文编辑能力与仪表字段，"Nothing else is decided for you"</td><td><b>1</b> 个 bash(command, timeout_s?) / <b>0.35K</b> token</td><td>无：历史是环境里可编辑的 transcript.json，模型自己修剪 / 压缩 / 检查点</td></tr>
+   </table>
+   <p class="cap"><b>例：</b>30 秒固定命令超时救了卡在交互提示的代理，却切断模型预期跑几分钟的计算——一次 Terminal-Bench 4 运行把一次等待变成 <b>334 次轮询</b>，成本十倍于自设超时的代理。"The budget is the same in both cases; what differs is who decides." 另受检 GitHub Copilot CLI 与 Aider 的清点细节在 Appendix A（不在缓存）。</p>
+  </div>
+ </div>
+ <div class="row rB">
+  <div class="lever"><span class="tag">交还 A1</span><h3>描述性提示，不规定工作流</h3><p>提示只说清执行循环怎么运作、有什么接口与上下文编辑能力、仪表里会出现什么；<b>不注入运行时提醒</b>，任务组织交给模型。</p></div>
+  <div class="lever"><span class="tag">交还 A2</span><h3>一个 bash 原语，时长自定</h3><p>bash(command, timeout_s?)，无包装工具；模型为每条命令<b>自设超时</b>、随时写脚本与自建工具、调系统生态——在问题天然的抽象层级上动手，不再被工具空间逼着绕路。</p></div>
+  <div class="lever"><span class="tag">交还 A3</span><h3>记忆是文件，仪表代替规则</h3><p>活跃对话历史是环境里的 <b>transcript.json</b>（供应商原生消息格式）：用同一个 shell 修剪过期日志、压缩子任务、检查点；可 base64 插入截图看图。<b>每轮后一行</b>：轮次、上下文大小、累计 token 与费用、用时。</p></div>
+ </div>
+ <div class="row rC">
+  <div class="panel">
+   <h2>同回路消融：自管理只省成本，策略 + 执行自由扛准确率<small>Ablations · Figure 4 · Appendix E（GPT-6-astra；ALE 3 轮、TB4 5 轮）</small></h2>
+   <p class="sub">在 Freehand 自己的回路里只动一根轴。横轴：相对 Freehand 的每任务成本变化；纵轴：准确率变化（pp）。</p>
+   <svg class="chart" viewBox="0 0 760 372" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+    <rect x="0" y="0" width="760" height="372" fill="#222c29"/>
+    <rect x="420" y="30" width="340" height="150" fill="rgba(232,120,90,.10)"/>
+    <rect x="420" y="180" width="340" height="162" fill="rgba(232,120,90,.14)"/>
+    <line x1="80" y1="180" x2="740" y2="180" stroke="#8a958f" stroke-width="1.2"/>
+    <line x1="80" y1="30" x2="80" y2="342" stroke="#8a958f" stroke-width="1.2"/>
+    <line x1="80" y1="68" x2="86" y2="68" stroke="#8a958f"/><text x="76" y="72" font-size="11" fill="#a8ada6" text-anchor="end">+4</text>
+    <line x1="80" y1="124" x2="86" y2="124" stroke="#8a958f"/><text x="76" y="128" font-size="11" fill="#a8ada6" text-anchor="end">+2</text>
+    <line x1="80" y1="236" x2="86" y2="236" stroke="#8a958f"/><text x="76" y="240" font-size="11" fill="#a8ada6" text-anchor="end">−2</text>
+    <line x1="80" y1="292" x2="86" y2="292" stroke="#8a958f"/><text x="76" y="296" font-size="11" fill="#a8ada6" text-anchor="end">−4</text>
+    <line x1="240" y1="180" x2="240" y2="186" stroke="#8a958f"/><text x="240" y="358" font-size="11" fill="#a8ada6" text-anchor="middle">+20%</text>
+    <line x1="400" y1="180" x2="400" y2="186" stroke="#8a958f"/><text x="400" y="358" font-size="11" fill="#a8ada6" text-anchor="middle">+40%</text>
+    <line x1="560" y1="180" x2="560" y2="186" stroke="#8a958f"/><text x="560" y="358" font-size="11" fill="#a8ada6" text-anchor="middle">+60%</text>
+    <text x="736" y="170" font-size="11" fill="#a8ada6" text-anchor="end">每任务成本变化（相对 Freehand，横轴零点 = Freehand）</text>
+    <text x="96" y="46" font-size="11" fill="#a8ada6">纵轴：准确率变化（pp）</text>
+    <text x="590" y="52" font-size="12" font-weight="bold" fill="#f08f74" text-anchor="middle">更贵，且不变好</text>
+    <text x="640" y="214" font-size="12" font-weight="bold" fill="#f08f74" text-anchor="middle">又贵又差</text>
+    <text x="90" y="170" font-size="11.5" font-weight="bold" fill="#8fe0c6">Freehand = (0, 0)</text>
+    <circle cx="136" cy="188" r="7" fill="#6fcfb0"/>
+    <text x="146" y="207" font-size="11.5" fill="#8fe0c6">去自管理 · TB4：−0.3 pp，成本 +7%</text>
+    <circle cx="232" cy="174" r="7" fill="#6fcfb0"/>
+    <text x="244" y="165" font-size="11.5" fill="#8fe0c6">去自管理 · ALE：+0.2 pp，成本 +19%</text>
+    <circle cx="504" cy="250" r="7" fill="#e8785a"/>
+    <text x="516" y="236" font-size="11.5" fill="#f08f74">装回 Codex 提示 + 工具</text>
+    <text x="516" y="256" font-size="11.5" fill="#f08f74">TB4：−2.5 pp，成本 +53%</text>
+    <circle cx="624" cy="286" r="7" fill="#e8785a"/>
+    <text x="612" y="281" font-size="11.5" fill="#f08f74" text-anchor="end">装回 Codex 提示 + 工具</text>
+    <text x="612" y="309" font-size="11.5" fill="#f08f74" text-anchor="end">ALE：−3.8 pp，成本 +68%</text>
+   </svg>
+   <p class="cap"><b>读法：</b>把模型侧的上下文自管理换成 90% 阈值自动压缩，ALE 67.5→67.7、TB4 57.1→56.8（统计不变），成本 $1.92→$2.28 / $3.12→$3.35；保留回路与自管理、只装回 Codex 的系统提示与专用工具集，ALE 67.5→63.7、TB4 57.1→54.6，成本 +68% / +53%。<b>能力增益来自策略 + 执行自由（A1 + A2），自管理（A3）只在长任务上省成本</b>——A1 与 A2 未分开消融。</p>
+  </div>
+  <div class="panel">
+   <h2>11 设置主结果：更好、更便宜、更快同时成立<small>Experiments · Table 2 / Figure 3（十设置均值，GPT-6-astra 与 Claude Opus 5.5）</small></h2>
+   <p class="sub">TB4（63 任务）、TB-Science（70）、ALE（105）、OSWorld 2.1（108）、AutomationBench（600）；Gemini 4 Carbon 只跑 TB4；所有 harness 钉最新默认版、同容器与官方验证器；191 轮（每基准 2–5 轮，Freehand 轮间 SD 0.2–4.0 分）。</p>
+   <div class="bars">
+    <div class="br"><div class="lb">Freehand<span>200 词 · 1 工具 · 0.35K</span></div><div class="tr"><div class="rg a" style="left:0;width:100%"></div></div><div class="fx">63.2%<span> · </span>$3.23<span> · </span>31.7 min</div></div>
+    <div class="br"><div class="lb">Pi<span>轻量第三方</span></div><div class="tr"><div class="rg m" style="left:0;width:93.99%"></div></div><div class="fx">59.3%<span> · </span>$4.49<span> · </span>36.5 min</div></div>
+    <div class="br"><div class="lb">第一方均值<span>Codex / Claude Code</span></div><div class="tr"><div class="rg g" style="left:0;width:92.4%"></div></div><div class="fx">58.4%<span> · </span>$6.70<span> · </span>33.0 min</div></div>
+    <div class="br"><div class="lb">DeepSeek Harness</div><div class="tr"><div class="rg g" style="left:0;width:90.8%"></div></div><div class="fx">57.4%<span> · </span>$12.76<span> · </span>35.1 min</div></div>
+    <div class="br"><div class="lb">OpenCode</div><div class="tr"><div class="rg g" style="left:0;width:89.9%"></div></div><div class="fx">56.8%<span> · </span>$5.16<span> · </span>32.0 min</div></div>
+   </div>
+   <p class="cap" style="margin-top:4px">条长 = 准确率占 Freehand 的比例；成本为统一目录价每任务，时间为归一化净运行时。</p>
+   <div class="stack" style="margin-top:6px">
+    <div class="kv hl"><h4>对三家第一方（含 Gemini CLI）：+5.1 分、−49%</h4><p>$3.73 vs $7.34，每设置省 30–74%；最大 +7.9（OSWorld Astra）、+7.6（TB4 Carbon）、+7.0（TB4 Opus）。<b>无 GUI 工具</b>在 OSWorld 2.1 赢过带 GUI 的第一方栈：Astra 76.2% / $3.96 / 12.0 分，Opus 80.1% / $2.09 / 15.5 分。</p></div>
+    <div class="kv"><h4>对第三方与 bash-only 基线</h4><p>vs Pi：TB4 <b class="pos">+6.0 / +4.8</b> 分、成本低 20–35%（十设置均值低 28%）；vs DeepSeek Harness：十设置 <b class="pos">+2.3–+10.9</b>（均 +5.8）、成本低 18–86%；vs 仍固定工作流与超时的 bash-only mini-swe-agent：TB4 <b class="pos">+3.5</b> 分、成本低 26%（$3.12 vs $4.21）。配对置换检验与两级聚类 bootstrap 显著（Appendix G）。</p></div>
+   </div>
+  </div>
+ </div>
+ <div class="row rD">
+  <div class="panel">
+   <h2>成本从哪来<small>Ablations and Mechanism Analysis · Table 1 / 5</small></h2>
+   <div class="stack">
+    <div class="kv ok"><h4>静态前缀 5.2K–15.1K → 0.35K</h4><p>每轮少带 93–98% 的前缀；十一设置累计输入 token 相对第一方降 <b>44%–91%</b>：OSWorld Astra 12.66M→1.11M、ALE Astra 2.70M→0.59M、TB4 Astra 3.32M→0.99M。</p></div>
+    <div class="kv ok"><h4>自管理按任务长度起作用</h4><p>短任务（AutomationBench，14 轮）99.8% 任务不动历史、零管理开销、token −51–67%；长任务（TB-Science Opus）自管理把累计输入 24.54M→8.92M（−64%）。</p></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>读法边界<small>Conclusion · Appendix 缺口 · 原文核对</small></h2>
+   <div class="lim">
+    <div class="li"><i>▪</i><div><b>低阶模型下第一方 harness 重新胜出</b>——交叉点在哪（模型规模 / 推理预算 / 任务长度）未映射，是作者列的第一条未来工作；scale comparison 段落在缓存中截断，数值不可核。</div></div>
+    <div class="li"><i>▪</i><div><b>只测三个前沿家族、高推理努力</b>；A1 与 A2 捆绑消融（"策略自由"与"执行自由"未分开）；每设置 2–5 轮。</div></div>
+    <div class="li"><i>▪</i><div><b>无跨任务自我修改闭环。</b>"自己的记忆"是会话内可编辑 transcript.json，不跨会话留存；安全边界（权限、沙箱、总预算）留给环境而非提示规则。</div></div>
+    <div class="li"><i>▪</i><div><b>比较口径：</b>第一方 harness 钉在最新默认版（为自家模型调优，偏向基线）；成本为统一目录价、运行时为归一化净时间（Appendix H 5 路 lockstep 独立验证）。</div></div>
+    <div class="li"><i>▪</i><div><b>缓存为节选</b>（research/fulltext/2612.02442.txt）：Appendix A–H（清点细节、统计、scale comparison）不在缓存；L2 facts 把十设置均值（63.2 vs 58.4，$3.23 vs $6.70）与十一设置对第一方（+5.1，$3.73 vs $7.34）并写成一句，海报按原文分开标注。</div></div>
+    <div class="li"><i>▪</i><div><b>与 ready 池的关系：</b>MetaAct（规则写进提示词无效、编译成 typed guard 才归零——安全守卫方向相反，可对读）、Measure Then Revise（路由器 ≈ 统一 medium：复杂路由不敌简单策略）、冻结条款（文本不变≠行为安全）。"预设 × 模型强度"的交互轴池内无同类。</div></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="foot"><span>来源：arXiv 2612.02442v1（2026-12-01）Freehand: The Bitter Lesson Comes to Agent Harnesses · 数字逐项见 SOURCE.md · 版式：深炭底竖版"八家预设清点表 · 三个杠杆 · 同回路消融象限图 · 11 设置对照条 · 成本来源"</span><span>核对 / 制作：glm-5.4[1m] · 2026-12-03 · 视觉 QA 见 QA.md</span></div>
+</main></body></html>
