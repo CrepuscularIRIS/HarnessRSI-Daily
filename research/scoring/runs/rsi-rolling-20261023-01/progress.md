@@ -357,3 +357,10 @@
 - L2 inc-l2-38 (5): 1 P3/confirmed/to_l3 (02507 零效应改动认证审计, B 类); 02506 MergeReady-Bench P3/pending_material/park (缺 §6/Appendix D); 03221 AutoModelX P2/pending_material/park; 02484/02673 P2 park
 - 抽查 floor(10%×9)=0，池 0
 - Day shift selection-027: 00733 MESH / 02442 Freehand / 00693 榜单审计 发布 (ready 81→84)
+
+## 2026-12-04 patrol + day shift (glm-5.4[1m])
+- Digest 994a5da (+11 candidates): ingest 11 → corpus 1959→1970 (queue/2026-12-04-1345); L1 inc-l1-30 11/11 (8 to_l2, 1 park 05516 SpikeRSI vertical_port P1, 2 OOS: 05657 HarnessTax 通用框架静态成本对比, 04403 Harness-or-Fine-Tuning 无留存)
+- L2 inc-l2-39 (4): 2 P3/confirmed/to_l3 (04773 预注册谱系递归改进, 06167 演化编辑者 vs 固定编辑者零结果); 04441 P3/pending_material/to_l2 (III-B/III-C/IV-E 被节选跳过); 06134 StageGate-RSI 仅摘要 needs_material
+- L2 inc-l2-40 (4): 1 P3/confirmed/to_l3 (04951 等算力下演化系统不优于贪心, challenged_with_evidence); 05100 I2S P2 park; 04936 Copanion / 05815 RSInfer OOS exclude
+- 抽查 floor(10%×8)=0，池 1 (05516) 欠账滚存
+- Day shift selection-028: 02507 Placebo Improvement / 01715 技能 uptake 审计 发布 (ready 84→86); 02507 阅读备注补注 (inc-l2-38-rev1-02507: 两个任务十个认证零效应)
