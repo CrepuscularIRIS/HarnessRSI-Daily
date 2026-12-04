@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>可用 ≠ 有用：技能挂到 /skills，只有 44.5% 的运行去看、9.2% 执行代码</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1500px 1822px;margin:0}
+*{box-sizing:border-box}
+:root{--bg:#ececf3;--ink:#201d2b;--muted:#5e5a70;--card:#ffffff;--card2:#e4e3ee;--line:#d2d0e0;
+ --pu:#4b3f8f;--pu-deep:#332a6b;--pu-bg:rgba(75,63,143,.09);
+ --am:#b8741a;--am-deep:#8a5510;--am-bg:rgba(184,116,26,.11);
+ --green:#2e8b57;--green-deep:#1f6b42;--green-bg:rgba(46,139,87,.10);--brick:#b4452c;--brick-deep:#8b3320}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1500px;height:1822px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:36px 44px 28px}
+p{margin:0}
+.head{flex:0 0 auto;margin-bottom:10px}
+.kicker{font-size:13px;letter-spacing:3px;color:var(--pu-deep);font-weight:bold}
+h1{font-size:34px;line-height:1.22;margin:6px 0;color:#171425;letter-spacing:-1px;font-weight:bold;min-height:42px}
+h1 em{font-style:normal;color:var(--am-deep);background:linear-gradient(transparent 64%,rgba(184,116,26,.20) 64%)}
+.lead{font-size:14px;color:#2d2940;line-height:1.55;margin-top:6px}
+.lead b{color:#000}
+.body{flex:0 0 auto;display:flex;flex-direction:column;gap:12px}
+.row{display:grid;gap:12px;min-height:0}
+.rA{grid-template-columns:1fr;height:390px}
+.rB{grid-template-columns:1fr 1fr;height:370px}
+.rC{grid-template-columns:1fr 1fr;height:380px}
+.rD{grid-template-columns:1fr 1fr;height:395px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.panel h2{font-size:16.5px;margin:0 0 3px;color:#171425}
+.panel h2 small{font-size:11px;color:var(--muted);font-weight:normal;margin-left:8px;letter-spacing:.3px}
+.panel .sub{font-size:11.8px;color:var(--muted);line-height:1.5;margin-bottom:4px}
+.cap{font-size:11.4px;color:var(--muted);line-height:1.45;margin-top:auto;padding-top:4px}
+.cap b{color:var(--ink)}
+.chart{width:100%;height:345px;display:block}
+.kv{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;flex:0 0 auto}
+.kv h4{margin:0 0 2px;font-size:12.6px;color:#171425}
+.kv p{font-size:12.2px;line-height:1.46;color:#2d2940}
+.kv p b{color:#000}
+.kv p .neg{color:var(--brick-deep);font-weight:bold}
+.kv p .pos{color:var(--green-deep);font-weight:bold}
+.kv.hl{border-color:#e3c9a8;background:var(--am-bg)}.kv.hl h4{color:var(--am-deep)}
+.kv.pu{border-color:#bdb6dc;background:var(--pu-bg)}.kv.pu h4{color:var(--pu-deep)}
+.stack{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0}
+.lim{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+.lim .li{display:grid;grid-template-columns:11px 1fr;gap:7px;font-size:12.1px;line-height:1.42;color:#2d2940}
+.lim .li i{color:var(--brick);font-style:normal}
+.lim .li b{color:#000}
+.lim .li.ed i{color:var(--pu)}
+.foot{flex:0 0 auto;font-size:10.6px;color:var(--muted);margin-top:9px;line-height:1.4;display:flex;justify-content:space-between}
+.tr{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;height:132px;flex:0 0 auto}
+.tr .c{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;display:flex;flex-direction:column;justify-content:center}
+.tr .c b{font-size:20px;line-height:1.1}
+.tr .c span{font-size:11.4px;color:#2d2940;line-height:1.35;margin-top:2px}
+.tr .c.pp{background:var(--green-bg);border-color:#a9cfba}.tr .c.pp b{color:var(--green-deep)}
+.tr .c.rec{background:var(--pu-bg);border-color:#bdb6dc}.tr .c.rec b{color:var(--pu-deep)}
+.tr .c.reg{background:rgba(180,69,44,.10);border-color:#e0b2a6}.tr .c.reg b{color:var(--brick-deep)}
+.tr .c.ff{background:var(--card2)}
+table{border-collapse:collapse;width:100%;font-size:12px;flex:0 0 auto}
+th,td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--line);line-height:1.35;vertical-align:top}
+th{font-size:11.5px;color:var(--muted);font-weight:normal;border-bottom:1.5px solid #b9b6cc}
+td b{color:#000}
+.bars{display:flex;flex-direction:column;gap:7px;flex:0 0 auto}
+.br{display:grid;grid-template-columns:150px 1fr 96px;gap:8px;align-items:center;font-size:12px}
+.br .lb{line-height:1.2}
+.br .lb span{display:block;font-size:10.6px;color:var(--muted)}
+.br .trk{height:18px;position:relative;background:#e1dfeb;border-radius:4px;overflow:hidden}
+.br .rg{position:absolute;top:0;bottom:0;border-radius:4px}
+.br .rg.a{background:#8f8aa8}.br .rg.b{background:var(--pu)}.br .rg.c{background:var(--am)}
+.br .fx{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11.8px}
+.br .fx b{color:#000}
+</style></head><body><main>
+<div class="head">
+ <div class="kicker">SELECTION-028 · HARNESSRSI DAILY · 2612.01715 · F1/F3 · judgment · B 类审计</div>
+ <h1>可用 ≠ 有用：<em>技能挂到 /skills，只有 44.5% 的运行去看、9.2% 执行代码</em></h1>
+ <p class="lead">87 个 SkillsBench 任务 × 4 个模型家族 × 2 条件 × 3 试验 = <b>2,088</b> 次主运行 → <b>348</b> 个多数聚合配对：同一 harness（OpenHands SDK）/ 工作区 / 工具 / 预算 / 验证器，只差挂载一个任务匹配的技能包与一句"可用"提示，包内容不预载进上下文；另 <b>1,044</b> 次诊断运行全部定位并读到 SKILL.md。挂载把通过率从 <b>32.2%</b> 提到 <b>42.0%</b>（+9.8 分；57 恢复 / 23 回归，77.0% 不变），只有 Claude 显著（+21.8，Qwen +3.4）。卡在两处：<b>44.5%</b> 的单元查看 /skills、43.4% 读 SKILL.md、<b>9.2%</b> 执行或导入代码；读了的 151 个单元仍 <b>75 个失败</b>，90.7% 是语义 / 输出契约问题。</p>
+</div>
+<div class="body">
+ <div class="row rA">
+  <div class="panel">
+   <h2>参与阶梯：发现掉一半，读后转化再掉一半<small>RQ3–RQ4 · Figure 3 · Table 1（348 个 WS 单元；每单元取三条轨迹的最高参与级，单元级为中位数）</small></h2>
+   <svg class="chart" viewBox="0 0 1380 345" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+    <text x="2" y="15" font-size="12" font-weight="bold" fill="#332a6b">每单元达到的最高参与级（条高 ∝ 单元数）</text>
+    <text x="1378" y="15" font-size="11" fill="#5e5a70" text-anchor="end">诊断条件：1,044 次运行全部定位并读到 SKILL.md —— 低发现反映信号强度，不是挂载失败</text>
+    <line x1="0" y1="200" x2="1380" y2="200" stroke="#b9b6cc" stroke-width="1.2"/>
+    <rect x="35" y="75" width="150" height="125" fill="#8f8aa8" rx="4"/>
+    <text x="110" y="66" font-size="15" font-weight="bold" fill="#171425" text-anchor="middle">193 单元 · 55.5%</text>
+    <rect x="305" y="196" width="150" height="4" fill="#8f8aa8" rx="2"/>
+    <text x="380" y="188" font-size="13" font-weight="bold" fill="#171425" text-anchor="middle">4 · 1.1%</text>
+    <rect x="575" y="127" width="150" height="73" fill="#4b3f8f" rx="4"/>
+    <text x="650" y="118" font-size="15" font-weight="bold" fill="#171425" text-anchor="middle">113* · 32.5%</text>
+    <rect x="845" y="196" width="150" height="4" fill="#8f8aa8" rx="2"/>
+    <text x="920" y="188" font-size="13" font-weight="bold" fill="#171425" text-anchor="middle">6 · 1.7%</text>
+    <rect x="1115" y="179" width="150" height="21" fill="#b8741a" rx="4"/>
+    <text x="1190" y="170" font-size="15" font-weight="bold" fill="#171425" text-anchor="middle">32 · 9.2%</text>
+    <text x="110" y="222" font-size="11.5" font-weight="bold" fill="#171425" text-anchor="middle">L0 未查看 /skills</text>
+    <text x="380" y="222" font-size="11.5" font-weight="bold" fill="#171425" text-anchor="middle">L1 只看目录</text>
+    <text x="650" y="222" font-size="11.5" font-weight="bold" fill="#171425" text-anchor="middle">L2 只读 SKILL.md</text>
+    <text x="920" y="222" font-size="11.5" font-weight="bold" fill="#171425" text-anchor="middle">L3 定位脚本 / 库未用</text>
+    <text x="1190" y="222" font-size="11.5" font-weight="bold" fill="#171425" text-anchor="middle">L4 执行 / 导入代码</text>
+    <text x="110" y="240" font-size="10.5" fill="#5e5a70" text-anchor="middle">多数轨迹未访问</text>
+    <text x="380" y="240" font-size="10.5" fill="#5e5a70" text-anchor="middle">看了目录没读</text>
+    <text x="650" y="240" font-size="10.5" fill="#5e5a70" text-anchor="middle">文档式参与（主体）</text>
+    <text x="920" y="240" font-size="10.5" fill="#5e5a70" text-anchor="middle">找到脚本没调用</text>
+    <text x="1190" y="240" font-size="10.5" fill="#5e5a70" text-anchor="middle">直接复用可执行资产</text>
+    <text x="245" y="268" font-size="12" font-weight="bold" fill="#8b3320" text-anchor="middle">发现瓶颈 ▼</text>
+    <text x="245" y="286" font-size="11" fill="#2d2940" text-anchor="middle">查看 44.5%（155）· 读 43.4%（151）：一旦查看几乎都读</text>
+    <text x="1025" y="268" font-size="12" font-weight="bold" fill="#8b3320" text-anchor="middle">转化瓶颈 ▼</text>
+    <text x="1025" y="286" font-size="11" fill="#2d2940" text-anchor="middle">读了的 151 个单元：76 通过（39 恢复 + 37 保持）· 75 失败（63 仍败 + 12 回归）</text>
+    <text x="2" y="318" font-size="11" fill="#2d2940">同一 harness 下发现率跨模型 21.8%（Qwen）– 77.0%（Claude）；MiniMax 读得最少（26.4%）但读组增益最大（26.1 分）。</text>
+    <text x="2" y="338" font-size="10.5" fill="#5e5a70">* L2 单元数 = 151（读到）− 32（L4）− 6（L3），按原文计数推算；L1 + L3 共 10 个单元无 WS 成功。</text>
+   </svg>
+  </div>
+ </div>
+ <div class="row rB">
+  <div class="panel">
+   <h2>配对转移：23.0% 的配对变了，恢复是回归的 2.5 倍<small>RQ1–RQ2 · Figure 2 · 348 配对</small></h2>
+   <div class="tr">
+    <div class="c pp"><b>89</b><span>持续成功（pass → pass）</span></div>
+    <div class="c reg"><b>23</b><span>回归（pass → fail）= 负迁移；每个模型都有</span></div>
+    <div class="c rec"><b>57</b><span>恢复（fail → pass）；跨 42 个任务：29 只帮一个模型、13 帮多个、0 帮全四个</span></div>
+    <div class="c ff"><b>179</b><span>持续失败（fail → fail）</span></div>
+   </div>
+   <div class="stack" style="margin-top:7px">
+    <div class="kv pu"><h4>总体：32.2% → 42.0%，+9.8 分；平均验证奖励 0.350 → 0.452</h4><p>80 对（23.0%）改变结局、268 对（77.0%）不变。集体覆盖 53 → 67 / 87 任务（18 新可解、4 失去，净 +14 = 16.1 分）。恢复更容易出现在同伴模型已能解的任务上：有同伴能解 <b>33.0%</b> vs 无 <b>17.6%</b>（1.87×）。8 个任务同时有恢复与回归——grid-dispatch-operator 帮 MiniMax / Qwen / Claude、伤 GPT。</p></div>
+    <div class="kv"><h4>按模型：只有 Claude 显著</h4><p>Claude 25 / 6（<b>+21.8</b>，唯一区间不含零、McNemar 过 Bonferroni）· GPT 10 / 5 · MiniMax 15 / 8 · Qwen 7 / 4（+3.4）。四模型点估计全正，但 87 任务 / 模型下其余三个区间跨零。</p></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>三个全任务对照：增益来自暴露，不是提示<small>RQ3 末 · Supplementary E（全部 348 个单元）</small></h2>
+   <p class="sub">解出的单元数。提示与包分开给，再给一条"先读 SKILL.md"的指令。</p>
+   <div class="bars">
+    <div class="br"><div class="lb">NS<span>无技能</span></div><div class="trk"><div class="rg a" style="left:0;width:56%"></div></div><div class="fx"><b>112</b> / 348</div></div>
+    <div class="br"><div class="lb">hint only<span>提示 + 空的 /skills</span></div><div class="trk"><div class="rg a" style="left:0;width:48%"></div></div><div class="fx"><b>96</b> / 348</div></div>
+    <div class="br"><div class="lb">package only<span>挂包、无提示、无验证读取</span></div><div class="trk"><div class="rg a" style="left:0;width:54%"></div></div><div class="fx"><b>108</b> / 348</div></div>
+    <div class="br"><div class="lb">explicit reading<span>挂包 + "先读 SKILL.md"</span></div><div class="trk"><div class="rg c" style="left:0;width:86%"></div></div><div class="fx"><b>172</b> / 348</div></div>
+   </div>
+   <p class="cap" style="margin-top:5px">条长 ∝ 解出单元数（172 → 86%）。显式阅读比只挂包高 <b>+18.4 分</b>（277 个单元暴露）；每个暴露单元 +23.1（explicit）/ +22.5（WS）。<b>提示单独没用，包单独也没用。</b></p>
+   <div class="stack" style="margin-top:5px">
+    <div class="kv hl"><h4>读组 vs 未读组的增益——观察性，不作因果读</h4><p>GPT <b>+11.1</b> vs 0.0 · MiniMax <b>+26.1</b> vs +1.6 · Claude <b>+24.6</b> vs +13.6；Qwen 读组 0.0、未读组 +4.3。NS 基线不平衡：GPT 读组 44.4% vs 未读 61.9%，MiniMax 13.0% vs 21.9%，Claude 反向 30.8% vs 13.6%——像"难题才去查"，但排除了因果解释。</p></div>
+   </div>
+  </div>
+ </div>
+ <div class="row rC">
+  <div class="panel">
+   <h2>参与更深不等于更好：文档式参与恢复最多<small>RQ4 · Table 1–2 · 75 个读后失败的分类（三名标注者核对）</small></h2>
+   <table>
+    <tr><th>参与级</th><th>单元</th><th>恢复 / 回归</th><th>WS 通过率</th></tr>
+    <tr><td><b>L2 只读文档</b></td><td>113*</td><td><b>33 / 6</b>（比 5.5）</td><td><b>54.9%</b></td></tr>
+    <tr><td><b>L4 执行 / 导入代码</b></td><td>32</td><td>6 / 4（比 1.5）</td><td>—</td></tr>
+    <tr><td><b>L3 定位脚本未用</b></td><td>6</td><td>0 / 2</td><td>0</td></tr>
+    <tr><td><b>L1 只看目录</b></td><td>4</td><td>0 / 0</td><td>0</td></tr>
+   </table>
+   <div class="stack" style="margin-top:7px">
+    <div class="kv pu"><h4>39 个读后恢复中 33 个（84.6%）只按文档走，不直接复用脚本</h4><p>多技能包里的部分读者优于全读者（Supplementary E）。按模型的读组净增益：Claude 16 · MiniMax 6 · GPT 5 · Qwen 0。十个 L1 / L3 单元无 WS 成功，但组太小不下结论。</p></div>
+    <div class="kv hl"><h4>读后 75 个失败 = 63 仍失败 + 12 回归，90.7% 是"指导 → 执行"的缺口</h4><p>语义 / 断言 / 期望输出不匹配，或输出缺失、错放；<b>0 个</b>基础设施或验证器执行失败。12 个回归同分布、全部正常终止——负迁移在把指导转成满足验证器契约的产物这一步。Supplementary C：NS 下两个模型把敏感标识"视觉上"遮住，PDF 文本层仍可提取——自检看不出来。</p></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>模型剖面：瓶颈各不相同<small>RQ2–RQ5 · Figure 2–3 · Table 3（token 只在模型内解释）</small></h2>
+   <div class="stack">
+    <div class="kv pu"><h4>Claude Sonnet 4.6 —— 发现广、转化强</h4><p>查看 <b>77.0%</b>；读组增益 24.6 vs 未读 13.6；恢复 / 回归 25 / 6（+21.8，唯一显著）；每次成功的成本 <b class="pos">−59.5%</b>。</p></div>
+    <div class="kv"><h4>MiniMax M3 —— 读得少，读了就赚</h4><p>读 <b>26.4%</b>（发现–转化缺口最大）；读组增益 26.1 vs 1.6（最大）；15 / 8；每次成功的成本 <b class="pos">−51.5%</b>。</p></div>
+    <div class="kv"><h4>GPT-5.5 —— 居中</h4><p>发现中等、读组增益 11.1 vs 0.0；10 / 5；读组净增 5。</p></div>
+    <div class="kv hl"><h4>Qwen3.7-Plus —— 发现低，读组无增益</h4><p>查看 <b class="neg">21.8%</b>；读组增益 0.0、未读组 +4.3；7 / 4（总体 +3.4）——唯一"读了也没多赚"的模型。</p></div>
+    <div class="kv"><h4>成本不统一降</h4><p>技能是否省钱取决于多出的算力有没有换来更多成功；token 量只在模型内比较（供应商计费不同）。逐模型成本表（Supplementary A6）不在缓存。</p></div>
+   </div>
+  </div>
+ </div>
+ <div class="row rD">
+  <div class="panel">
+   <h2>对 harness 与评测的用法<small>Discussion · 本期编辑判断</small></h2>
+   <div class="lim">
+    <div class="li ed"><i>▪</i><div><b>发现失败要把资源放进动作空间。</b>再多 SKILL.md 细节帮不了从未查看目录的 L0 单元，一句提示也不够——它们已经收到了；harness 可能需要轻量技能注册表或相关性线索，而不是把所有技能装进提示。"先读技能"的指令已经起了这个作用（172 vs 108）。</div></div>
+    <div class="li ed"><i>▪</i><div><b>文档常在不复用脚本时也帮上忙。</b>39 个读后恢复里 33 个按文档走；多技能包里部分读者优于全读者——暴露入口而非全部文件。读后失败说明文档应写明期望产物、位置与校验方法。</div></div>
+    <div class="li ed"><i>▪</i><div><b>技能使用应有选择性，评测应追踪路径。</b>同一任务对不同模型产生恢复或回归；未来系统可估计技能对当前模型与任务的价值再决定推荐 / 检索文档 / 暴露资产。评测应报告配对转移、uptake、读后失败与资源成本——总通过率把"发现得少"和"转化得差"混在一起。</div></div>
+    <div class="li ed"><i>▪</i><div><b>与 ready 池的层次差异：</b>SkillPlumber 的"没听"在<b>执行层</b>（指令在上下文里却不遵守），本篇的"没发现"在<b>访问层</b>（文件在文件系统里却没打开）；22525 测同一技能跨版本过期、25534 测重写磨掉知识——三者管"写什么 / 怎么维护"，本篇管"挂上去之后有没有被拿起来用"。对闭环：自写技能先过"发现 → 读 → 执行"这道门，再谈留存。</div></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>读法边界<small>Scope and Generalizability · 原文核对</small></h2>
+   <div class="lim">
+    <div class="li"><i>▪</i><div><b>发现瓶颈依赖呈现方式：</b>技能以文件挂载在 /skills，只有一句通用提示；schema 工具走显式接口，不在此列——作者自陈这类情形需要资源进入动作空间，但工具接口呈现臂未在本篇测试。</div></div>
+    <div class="li"><i>▪</i><div><b>单一基准、单一 harness：</b>SkillsBench v1.1 的 87 个默认任务（232 技能、每包 2.7 个）、OpenHands SDK、四个模型（2026-07-07 / 08 单日查询）；每格 3 次试验、8,192 输出 token / 100 步 / 3,600 秒上限；2,088 次主运行均无基础设施失败。</div></div>
+    <div class="li"><i>▪</i><div><b>87 任务 / 模型下只有 Claude 显著</b>；读组对比为观察性（NS 基线不平衡）；参与级只记录可观察交互，不代表理解或因果贡献；75 个读后失败的标签由确定性分类器 + 三名标注者核对（规则在 Supplementary D，不在缓存）。</div></div>
+    <div class="li"><i>▪</i><div><b>缓存为节选：</b>Scope and Generalizability 末尾与 Supplementary A4–A6 / E 不在缓存，逐模型成本表不可核；Table 1–3 的部分数值在转文本时丢失，海报只引正文可见的数；参与阶梯的 L2 单元数按原文计数推算。</div></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="foot"><span>来源：arXiv 2612.01715v1（2026-12-01）From Availability to Utility: Auditing Skill Uptake and Conversion in LLM Agents · 数字逐项见 SOURCE.md · 版式：淡紫灰竖版"参与阶梯 · 配对转移 · 三对照 · 参与深度表 · 模型剖面"</span><span>核对 / 制作：glm-5.4[1m] · 2026-12-04 · 视觉 QA 见 QA.md</span></div>
+</main></body></html>
