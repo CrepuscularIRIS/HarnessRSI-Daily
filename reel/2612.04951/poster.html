@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>程序搜索的经济学：等算力下演化系统没有明显胜过简单贪心</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1800px 1340px;margin:0}
+*{box-sizing:border-box}
+:root{--bg:#0f1d1a;--ink:#e4eee8;--soft:#c9d8d0;--muted:#a2b6ab;--card:#172a24;--card2:#1d332c;--line:#2f5147;
+ --gold:#f0b860;--gold-deep:#f7cf8e;--gold-bg:rgba(240,184,96,.14);
+ --mint:#6fd3a8;--mint-deep:#b4ecd2;--mint-bg:rgba(111,211,168,.14);
+ --coral:#f08a6e;--coral-deep:#f6b09b;--coral-bg:rgba(240,138,110,.14)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1800px;height:1340px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:36px 44px 26px}
+p{margin:0}
+.head{flex:0 0 auto;margin-bottom:10px}
+.kicker{font-size:13px;letter-spacing:3px;color:var(--gold);font-weight:bold}
+h1{font-size:36px;line-height:1.22;margin:6px 0;color:#f3f8f5;letter-spacing:-1px;font-weight:bold}
+h1 em{font-style:normal;color:var(--gold-deep);background:linear-gradient(transparent 68%,rgba(240,184,96,.24) 68%)}
+h1 em.m{color:var(--mint-deep);background:linear-gradient(transparent 68%,rgba(111,211,168,.24) 68%)}
+.lead{font-size:14px;color:var(--soft);line-height:1.55;margin-top:6px}
+.lead b{color:#fff}
+.body{flex:1 1 auto;display:flex;flex-direction:column;gap:12px;min-height:0}
+.row{display:grid;gap:14px;min-height:0}
+.rA{grid-template-columns:1fr;flex:0 0 512px}
+.rB{grid-template-columns:1fr 1fr;flex:1 1 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.panel h2{font-size:16.5px;margin:0 0 3px;color:#f3f8f5;flex:0 0 auto}
+.panel h2 small{font-size:11px;color:var(--muted);font-weight:normal;margin-left:8px;letter-spacing:.3px}
+.panel .sub{font-size:11.8px;color:var(--muted);line-height:1.5;margin-bottom:7px;flex:0 0 auto}
+.cap{font-size:11.4px;color:var(--soft);line-height:1.45;margin-top:6px;flex:0 0 auto}
+.cap b{color:#fff}
+.chart{width:100%;height:380px;display:block;flex:0 0 auto}
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;flex:0 0 auto}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:0 0 auto}
+.kv{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;flex:0 0 auto;display:flex;flex-direction:column}
+.kv h4{margin:0 0 2px;font-size:12.8px;color:#f3f8f5;flex:0 0 auto}
+.kv p{font-size:12.2px;line-height:1.46;color:var(--soft);flex:0 0 auto}
+.kv p b{color:#fff}
+.kv.g{border-color:#7a6238;background:var(--gold-bg)}.kv.g h4{color:var(--gold-deep)}
+.kv.m{border-color:#3d6b5a;background:var(--mint-bg)}.kv.m h4{color:var(--mint-deep)}
+.kv.c{border-color:#7d5247;background:var(--coral-bg)}.kv.c h4{color:var(--coral-deep)}
+.sh{font-size:12.6px;color:var(--gold-deep);font-weight:bold;margin:4px 0 4px;flex:0 0 auto}
+.prio{display:flex;flex-direction:column;gap:7px;flex:0 0 auto}
+.pr{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;flex:0 0 auto}
+.pr i{font-style:normal;display:block;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#1b1408;font-weight:bold;font-size:12.5px;text-align:center;line-height:24px}
+.pr:nth-child(2) i{background:var(--mint);color:#0b1f18}
+.pr:nth-child(3) i{background:#8ab6e8;color:#0b1a2a}
+.pr b{font-size:12.8px;color:#fff;line-height:1.4}
+.pr span{display:block;font-size:12.2px;line-height:1.42;color:var(--soft)}
+.mini{width:100%;height:72px;display:block;flex:0 0 auto;margin-top:auto}
+.strip{display:flex;align-items:stretch;gap:6px;flex:0 0 auto;margin-bottom:6px}
+.strip .st{flex:1 1 0;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--card2);font-size:12px;line-height:1.35;color:var(--soft)}
+.strip .st b{display:block;color:#fff;font-size:12.4px}
+.strip .st.dim{border-color:#7d5247;background:var(--coral-bg)}.strip .st.dim b{color:var(--coral-deep)}
+.strip .st.hl{border-color:#3d6b5a;background:var(--mint-bg)}.strip .st.hl b{color:var(--mint-deep)}
+.strip .ar{flex:0 0 auto;align-self:center;color:var(--muted);font-size:14px}
+.note{font-size:12.2px;color:var(--soft);line-height:1.45;margin-bottom:6px;flex:0 0 auto}
+.lim{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.li{display:grid;grid-template-columns:10px 1fr;gap:7px;font-size:12.6px;line-height:1.45;color:var(--soft)}
+.li i{color:var(--coral);font-style:normal}
+.li b{color:#fff}
+.use{font-size:12.6px;line-height:1.45;color:var(--soft);flex:0 0 auto}
+.use b{color:#fff}
+.foot{flex:0 0 auto;font-size:10.6px;color:var(--muted);margin-top:9px;line-height:1.4;display:flex;justify-content:space-between;gap:20px}
+.foot span{flex:0 0 auto}
+</style></head><body><main>
+<div class="head">
+ <div class="kicker">SELECTION-030 · HARNESSRSI DAILY · 2612.04951 · F1/F5 · judgment · B 类：匹配成本的搜索比较协议</div>
+ <h1>程序搜索的经济学：等算力下，<em>演化系统没有明显胜过简单贪心</em><br>预算先花在<em>模型</em>，其次<em class="m">简单贪心</em>，最后才是更多尝试</h1>
+ <p class="lead">LLM 驱动的程序搜索有三个输入：提改动提案的<b>模型</b>、决定下一次建立在哪个程序上的<b>搜索方法</b>、<b>算力预算</b>。先前工作一次只变一个输入，成本单位又各异（尝试次数 / 模型调用 / 美元 / 算力），说不清预算该怎么分。本篇在同一个共享环境里对三者做受控评估：20 个任务（6 个领域）、7 个方法（3 个已发表的开放演化系统 + 4 个逐项加料的简单控制）、3 个家族 9 个模型，成本按<b>尝试次数 / 净 token / TRU</b> 三种单位记账，系统自身的额外调用也计入。结论：<b>成本单位决定谁领先</b>；等算力下没有演化系统明显胜过只建立在最佳程序上的 Greedy / Parallel Greedy；<b>更强的模型比更好的搜索方法收益更多</b>（Claude、Qwen；Codex 约相当）；<b>预算回报递减</b>。作者给的优先序：<b>模型优先，简单贪心其次，预算最后</b>。</p>
+</div>
+<div class="body">
+ <div class="row rA">
+  <div class="panel">
+   <h2>每次尝试携带什么，决定了换个记账单位后谁第一<small>§1 · §3.1 · §3.4 · §8（图为示意，不对应实测 token 数）</small></h2>
+   <p class="sub">所有方法的每次尝试都一样：编码 agent 提一个改动 → 评估器打分 → 决定下一次建立在哪个程序上；差别在提示里带什么、要不要额外调用（§3.1）。</p>
+   <svg class="chart" viewBox="0 0 1678 380" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+<text x="0" y="18" font-size="14" font-weight="bold" fill="#f0b860">① 七个方法，每次尝试携带什么（示意：分段宽度不按实测 token）</text>
+<text x="0" y="42" font-size="11.5" fill="#a2b6ab">上：四个简单控制，每个比前一个多加一样料 ｜ 下：三个已发表系统</text>
+<text x="0" y="75" font-size="13" font-weight="bold" fill="#e4eee8">Independent Sampling</text>
+<rect x="196" y="56" width="196" height="28" rx="6" fill="#1d332c" stroke="#3d6b5a" stroke-width="1"/>
+<text x="294.0" y="74.5" font-size="12" text-anchor="middle" fill="#c9d8d0">同一提示 · 回复完整程序</text>
+<text x="404" y="75" font-size="11.5" fill="#a2b6ab">阶梯起点；各控制的具体规则在原文附录（不在缓存）</text>
+<text x="0" y="113" font-size="13" font-weight="bold" fill="#e4eee8">Random-Parent</text>
+<rect x="196" y="94" width="196" height="28" rx="6" fill="#1d332c" stroke="#3d6b5a" stroke-width="1"/>
+<text x="294.0" y="112.5" font-size="12" text-anchor="middle" fill="#c9d8d0">同一提示 · 回复完整程序</text>
+<text x="404" y="113" font-size="11.5" fill="#a2b6ab">建立在另一个程序上，而不是最佳程序</text>
+<text x="0" y="151" font-size="13" font-weight="bold" fill="#e4eee8">Greedy</text>
+<rect x="196" y="132" width="196" height="28" rx="6" fill="#1d332c" stroke="#3d6b5a" stroke-width="1"/>
+<text x="294.0" y="150.5" font-size="12" text-anchor="middle" fill="#c9d8d0">同一提示 · 回复完整程序</text>
+<text x="404" y="151" font-size="11.5" fill="#a2b6ab">始终建立在目前最佳程序上</text>
+<text x="0" y="189" font-size="13" font-weight="bold" fill="#e4eee8">Parallel Greedy</text>
+<rect x="196" y="170" width="196" height="28" rx="6" fill="#1d332c" stroke="#3d6b5a" stroke-width="1"/>
+<text x="294.0" y="188.5" font-size="12" text-anchor="middle" fill="#c9d8d0">同一提示 · 回复完整程序</text>
+<text x="404" y="189" font-size="11.5" fill="#a2b6ab">多条贪心链并行</text>
+<line x1="0" y1="203" x2="840" y2="203" stroke="#2f5147" stroke-width="1"/>
+<text x="0" y="227" font-size="13" font-weight="bold" fill="#e4eee8">OpenEvolve</text>
+<rect x="196" y="208" width="196" height="28" rx="6" fill="rgba(138,182,232,.14)" stroke="#4f6f94" stroke-width="1"/>
+<text x="294.0" y="226.5" font-size="12" text-anchor="middle" fill="#cfe0f4">各自提示 · 多数回复 diff</text>
+<rect x="400" y="208" width="104" height="28" rx="6" fill="rgba(138,182,232,.14)" stroke="#4f6f94" stroke-width="1"/>
+<text x="452.0" y="226.5" font-size="12" text-anchor="middle" fill="#cfe0f4">档案进提示</text>
+<text x="0" y="265" font-size="13" font-weight="bold" fill="#e4eee8">ShinkaEvolve</text>
+<rect x="196" y="246" width="196" height="28" rx="6" fill="rgba(138,182,232,.14)" stroke="#4f6f94" stroke-width="1"/>
+<text x="294.0" y="264.5" font-size="12" text-anchor="middle" fill="#cfe0f4">各自提示 · 多数回复 diff</text>
+<rect x="400" y="246" width="104" height="28" rx="6" fill="rgba(138,182,232,.14)" stroke="#4f6f94" stroke-width="1"/>
+<text x="452.0" y="264.5" font-size="12" text-anchor="middle" fill="#cfe0f4">档案进提示</text>
+<rect x="512" y="246" width="56" height="28" rx="6" fill="rgba(138,182,232,.14)" stroke="#4f6f94" stroke-width="1"/>
+<text x="540.0" y="264.5" font-size="12" text-anchor="middle" fill="#cfe0f4">交叉</text>
+<rect x="576" y="246" width="84" height="28" rx="6" fill="rgba(240,184,96,.16)" stroke="#f0b860" stroke-width="1"/>
+<text x="618.0" y="264.5" font-size="12" text-anchor="middle" fill="#f7cf8e">自改提示</text>
+<rect x="668" y="246" width="152" height="28" rx="6" fill="rgba(240,138,110,.16)" stroke="#f08a6e" stroke-width="1"/>
+<text x="744.0" y="264.5" font-size="12" text-anchor="middle" fill="#f6b09b">额外调用计入 token</text>
+<text x="0" y="303" font-size="13" font-weight="bold" fill="#e4eee8">CodeEvolve</text>
+<rect x="196" y="284" width="196" height="28" rx="6" fill="rgba(138,182,232,.14)" stroke="#4f6f94" stroke-width="1"/>
+<text x="294.0" y="302.5" font-size="12" text-anchor="middle" fill="#cfe0f4">各自提示 · 多数回复 diff</text>
+<rect x="400" y="284" width="104" height="28" rx="6" fill="rgba(138,182,232,.14)" stroke="#4f6f94" stroke-width="1"/>
+<text x="452.0" y="302.5" font-size="12" text-anchor="middle" fill="#cfe0f4">档案进提示</text>
+<rect x="512" y="284" width="56" height="28" rx="6" fill="rgba(138,182,232,.14)" stroke="#4f6f94" stroke-width="1"/>
+<text x="540.0" y="302.5" font-size="12" text-anchor="middle" fill="#cfe0f4">交叉</text>
+<rect x="576" y="284" width="84" height="28" rx="6" fill="rgba(240,184,96,.16)" stroke="#f0b860" stroke-width="1"/>
+<text x="618.0" y="302.5" font-size="12" text-anchor="middle" fill="#f7cf8e">自改提示</text>
+<rect x="668" y="284" width="152" height="28" rx="6" fill="rgba(240,138,110,.16)" stroke="#f08a6e" stroke-width="1"/>
+<text x="744.0" y="302.5" font-size="12" text-anchor="middle" fill="#f6b09b">额外调用计入 token</text>
+<text x="0" y="342" font-size="11.5" fill="#a2b6ab">档案 = 提示里带多个先前程序；自改提示 = 运行中改自己的提示；额外调用 = 元推荐 / 元提示，计入净 token 与 TRU</text>
+<text x="0" y="362" font-size="11.5" fill="#a2b6ab">输入占净 token 的 86%–95%：净 token 主要量的是方法发给模型的上下文量</text>
+<text x="850" y="18" font-size="14" font-weight="bold" fill="#6fd3a8">② 同一批 Codex 运行，换个记账单位，第一名易主</text>
+<text x="1000" y="42" font-size="12" font-weight="bold" text-anchor="middle" fill="#a2b6ab">按尝试次数记账</text>
+<text x="1520" y="42" font-size="12" font-weight="bold" text-anchor="middle" fill="#a2b6ab">按净 token 预算记账</text>
+<rect x="850" y="56" width="300" height="36" rx="8" fill="rgba(240,138,110,.14)" stroke="#f08a6e" stroke-width="1.2"/>
+<text x="1000" y="79" font-size="13" font-weight="bold" text-anchor="middle" fill="#f6b09b">第 1 名 · CodeEvolve</text>
+<rect x="1370" y="56" width="300" height="36" rx="8" fill="rgba(111,211,168,.14)" stroke="#6fd3a8" stroke-width="1.2"/>
+<text x="1520" y="79" font-size="13" font-weight="bold" text-anchor="middle" fill="#b4ecd2">第 1 名 · Parallel Greedy</text>
+<rect x="850" y="176" width="300" height="36" rx="8" fill="none" stroke="#6fd3a8" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="1000" y="199" font-size="12" text-anchor="middle" fill="#b4ecd2">第 2 名及以后 · Parallel Greedy</text>
+<rect x="1370" y="176" width="300" height="36" rx="8" fill="none" stroke="#f08a6e" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="1520" y="199" font-size="12" text-anchor="middle" fill="#f6b09b">第 2 名及以后 · CodeEvolve</text>
+<line x1="1152" y1="74" x2="1360.1" y2="189.6" stroke="#f08a6e" stroke-width="2"/>
+<polygon points="1368,194 1357.9,193.5 1362.3,185.7" fill="#f08a6e"/>
+<line x1="1152" y1="194" x2="1360.1" y2="78.4" stroke="#6fd3a8" stroke-width="2"/>
+<polygon points="1368,74 1362.3,82.3 1357.9,74.4" fill="#6fd3a8"/>
+<text x="850" y="268" font-size="12.2"><tspan fill="#f6b09b">橙线</tspan><tspan fill="#c9d8d0">：CodeEvolve 按净 token 跌出第一；</tspan><tspan fill="#b4ecd2">绿线</tspan><tspan fill="#c9d8d0">：Parallel Greedy 升到第一。</tspan></text>
+<text x="850" y="290" font-size="12.2" fill="#c9d8d0">按尝试次数，演化系统在 Codex 与 Qwen 上排第一，净 token 却多达中位数的 4.3 倍；等算力下没有演化系统明显胜过 Greedy / Parallel Greedy。</text>
+<text x="850" y="312" font-size="12.2" fill="#c9d8d0">虚线框只表示“不是第一”；其余名次与 §4.1–§5 的逐格数值不在缓存，本图只画两种单位下的第一名。</text>
+<text x="850" y="334" font-size="12.2" font-weight="bold" fill="#b4ecd2">读法：先统一成本单位，再谈哪种搜索方法更好。</text>
+</svg>
+   <p class="cap">为什么单位一换名次就变：Greedy / Parallel Greedy 在等算力下与已发表系统持平或更好，主要因为它们<b>每次尝试花得少得多</b>（§8）。ShinkaEvolve 与 CodeEvolve 在运行中改的是自己的提示——等算力下同样没有明显胜过简单贪心。</p>
+  </div>
+ </div>
+ <div class="row rB">
+  <div class="panel">
+   <h2>三条发现，与照这个顺序花钱<small>摘要 · §8（都只在有余量的任务上、所测设置下成立）</small></h2>
+   <div class="trio">
+    <div class="kv c"><h4>① 成本单位决定谁领先</h4><p>按尝试次数，演化系统在 Codex 与 Qwen 上排第一，净 token 却多达中位数的 <b>4.3 倍</b>。等算力下，<b>没有演化系统明显胜过</b>只建立在最佳程序上的 Greedy / Parallel Greedy。<br>“没有明显更好”是区间意义上的：配对净胜率的 95% 区间约 ±0.3，更小的差异读作持平。</p></div>
+    <div class="kv g"><h4>② 更强的模型 &gt; 更好的搜索方法</h4><p>以同任务上的获胜概率计，更强模型的收益<b>更多</b>（Claude、Qwen）、<b>约相当</b>（Codex）；按净 token，更强模型在三个家族里都是更好的选择。<br>便宜模型可以接手一段运行（SFPG 的出发点）：省的是 TRU，不是净 token。结论限于所测的几档固定设置。</p></div>
+    <div class="kv m"><h4>③ 预算回报递减</h4><p>Sonnet 在三个任务上把尝试从 1,000 加到 3,000：算力成本三倍、<b>无明显改进</b>；把固定预算拆成多次重启也无益。</p><svg class="mini" viewBox="0 0 244 72" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+<text x="0" y="13" font-size="10.5" fill="#a2b6ab">算力成本（示意：条长成比例）</text>
+<text x="0" y="33" font-size="10.8" fill="#c9d8d0">1,000 次尝试</text>
+<rect x="74" y="24" width="48" height="12" rx="3" fill="#f0b860" opacity=".55"/>
+<text x="0" y="52" font-size="10.8" fill="#c9d8d0">3,000 次尝试</text>
+<rect x="74" y="43" width="144" height="12" rx="3" fill="#f0b860" opacity=".95"/>
+<text x="224" y="52" font-size="10.8" font-weight="bold" fill="#f7cf8e">×3</text>
+<text x="74" y="68" font-size="10.8" fill="#c9d8d0">质量：无明显改进</text>
+</svg></div>
+   </div>
+   <div class="sh">作者给实践者的优先序（§8）</div>
+   <div class="prio">
+    <div class="pr"><i>1</i><div><b>更强的模型</b><span>按净 token，三个家族里都是更好的选择</span></div></div>
+    <div class="pr"><i>2</i><div><b>配 Greedy 或 Parallel Greedy</b><span>只建立在最佳程序上，每次尝试花得少</span></div></div>
+    <div class="pr"><i>3</i><div><b>TRU 重要时让便宜模型接手一段（SFPG）；更多尝试只排最后</b><span>额外尝试只有有限回报，拆成重启也无益</span></div></div>
+   </div>
+   <div class="duo">
+    <div class="kv m"><h4>SFPG：强模型起手，便宜模型接链</h4><p>每条链先由强模型提案，再交给更便宜的模型。在未参与设计的留出任务上，它与 Parallel Greedy 及开放系统<b>质量相当</b>，TRU 成本是它们的 <b>0.16–0.70×</b>；省的是 TRU，不是净 token。<br>条件：多数未见任务测试只用 Claude，SFPG 另跑了 Codex；强先规则迁到 Qwen 未定。</p></div>
+    <div class="kv"><h4>简单控制自己的读数（§8）</h4><p>Greedy 明显胜 Independent Sampling（Claude、Codex）；建在最佳程序上的每净 token 改进约为建在另一程序上的 <b>3 倍</b>（Codex、Qwen）；并行链再加改进（Claude、Codex）；未见任务上回溯贪心（BG）比 Greedy 多约 <b>3 个百分点</b>余量。<br>四个控制每个只比前一个多加一样料，相邻两级之差就是那一样料的价钱。</p></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>先筛任务，再读边界<small>§3.2 · §8 Limitations · 本仓收录口径</small></h2>
+   <div class="strip">
+    <div class="st"><b>20 个任务 · 6 个领域</b>数学构造 / 性能工程 / 机器学习设计 / 控制 / 黑箱与工程优化 / 编程</div>
+    <div class="ar">→</div>
+    <div class="st dim"><b>一半过于饱和</b>含流行任务；排不出名次</div>
+    <div class="ar">→</div>
+    <div class="st hl"><b>六个有余量任务</b>来自五个领域 = 主比较</div>
+   </div>
+   <p class="note">20 个任务里 13 个为重建；6 个易被记住答案的任务改用评估器内固定种子生成的新实例，各方法见同一实例（§3.2）。</p>
+   <div class="sh">读法边界</div>
+   <div class="lim">
+    <div class="li"><i>·</i><div>被演化的是<b>任务程序</b>，不是 agent 的 harness：提案由编码 agent 发出、家族内 harness 固定。按本仓证据等级最高到 <b>task</b>（程序分数）；本文不主张改动留存，也不主张改进器变强。</div></div>
+    <div class="li"><i>·</i><div>每个任务由评估器给一个分数（如相对已发表参考的打包值、相对 NumPy 的加速比），越高越好；最佳程序 = 分数最高者，各方法见同一批实例。</div></div>
+    <div class="li"><i>·</i><div>第一阶段：四个 Claude 模型先把每个方法在 20 个任务上各跑一次（每任务 28 次运行）；它如何决定后续设计见 §3.5（不在缓存）。</div></div>
+    <div class="li"><i>·</i><div>重启对照：把 300 次尝试拆成 3×100 或 6×50、各从种子程序起步再取最好，只在三个开发任务上测过，无益。</div></div>
+    <div class="li"><i>·</i><div>主比较只在六个有余量任务与 2026 年 10 月的模型上；每个输入只测了少数固定设置，输入如何跨范围组合仍开放。</div></div>
+    <div class="li"><i>·</i><div>每家族 30 个任务-种子组，配对净胜率的 95% 区间约 <b>±0.3</b>：更小的差异读作持平，持平不等于相等。</div></div>
+    <div class="li"><i>·</i><div>只有 SFPG / 回溯贪心在未参与设计的未见任务上确认；多数未见任务测试只用 Claude。</div></div>
+    <div class="li"><i>·</i><div>净 token = 去掉编码工具每次固定附加的系统提示、输出全计；TRU = 按各模型 2026-10-11 牌价给 token 加权。Qwen 自托管，只有净 token、没有 TRU。</div></div>
+    <div class="li"><i>·</i><div>缓存缺 §2、§3.5、§4–§7：逐格数值（Table 3–7）不在缓存，本张只写摘要与 §1 / §3 / §8 可见的数字。</div></div>
+   </div>
+   <div class="sh">对本仓读者</div>
+   <p class="use">可直接搬进 harness 自改闭环的三样：<b>三种成本单位记账</b>（系统自身调用计入）、<b>简单控制阶梯</b>作基线、<b>强先接链</b>的分配规则。被审的两个系统会在运行中改自己的提示，等算力下也没胜过贪心。与 ready 池里分辨率假说（方法差距落在噪声内）、RSI Tax（复杂方法多花 token）、Freehand（预设是牢笼、增益来自模型 + 执行自由）同向；本篇新增的是“换个成本单位就换名次”和“饱和任务先剔除”。</p>
+  </div>
+ </div>
+</div>
+<div class="foot"><span>来源：arXiv 2612.04951v1 · The Economics of LLM-Driven Program Search · Tran &amp; Hamid · 逐数溯源见 SOURCE.md · QA 见 QA.md（pending_visual_qa）</span><span>HarnessRSI Daily · Selection 030 · 2026-12-06 · glm-5.4[1m]</span></div>
+</main></body></html>
