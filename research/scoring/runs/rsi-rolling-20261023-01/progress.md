@@ -364,3 +364,10 @@
 - L2 inc-l2-40 (4): 1 P3/confirmed/to_l3 (04951 等算力下演化系统不优于贪心, challenged_with_evidence); 05100 I2S P2 park; 04936 Copanion / 05815 RSInfer OOS exclude
 - 抽查 floor(10%×8)=0，池 1 (05516) 欠账滚存
 - Day shift selection-028: 02507 Placebo Improvement / 01715 技能 uptake 审计 发布 (ready 84→86); 02507 阅读备注补注 (inc-l2-38-rev1-02507: 两个任务十个认证零效应)
+
+## 2026-12-07 patrol + day shift (glm-5.4[1m])
+- Digest 6de4625 (+10 candidates): ingest 10 → corpus 1970→1980 (queue/2026-12-07-1345); L1 inc-l1-31 10/10 (8 to_l2, 2 OOS: 06851 提供方侧投毒攻击, 07372 时序 AutoML 改预测函数)
+- L2 inc-l2-41 (5): 2 P3/confirmed/to_l3 (06756 CoEvo-RSI 模型/harness 更新分配器, 06911 HSA harness 设计审计 B 类); 06385 HARNESS-SHIFT P3→P1/vertical_port (主动学习移植); 06334 P3/pending_material/to_l2 (选择集=报告集, Appendix A.2 未缓存); 06387 UPO P2/pending_experiment/park
+- L2 inc-l2-42 (3): 1 P3/confirmed/to_l3 (07857 结构化作用域过滤); 07398 SkillRSI / 07455 P3→P2/incremental/park
+- 抽查 floor(10%×8)=0，池 0
+- Day shift selection-031: 0 发布 (当日池 2 < 3); 池子评估采纳 → 2611.39847 (pending_material, 触发=.full.txt) / 2611.35455 (触发=v2+ 多种子/第二基准) 转 park
