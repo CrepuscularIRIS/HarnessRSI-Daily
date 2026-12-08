@@ -371,3 +371,10 @@
 - L2 inc-l2-42 (3): 1 P3/confirmed/to_l3 (07857 结构化作用域过滤); 07398 SkillRSI / 07455 P3→P2/incremental/park
 - 抽查 floor(10%×8)=0，池 0
 - Day shift selection-031: 0 发布 (当日池 2 < 3); 池子评估采纳 → 2611.39847 (pending_material, 触发=.full.txt) / 2611.35455 (触发=v2+ 多种子/第二基准) 转 park
+
+## 2026-12-08 patrol + day shift (glm-5.4[1m])
+- Digest 051e76c (+12 candidates incl. 4 updates): ingest 12 → corpus 1980→1992 (queue/2026-12-08-1427); L1 inc-l1-32 12/12 (8 to_l2, 4 park vertical_port)
+- L2 inc-l2-43 (6): 1 P3/confirmed/to_l3 (08369 Gate Presence 存在性下界下全部削弱门语义、逃逸 15.00±0.00); 08291 Ouroboros P3/pending_material/to_l2 (Judge 有效性在未缓存 Appendix I); 08539 ReconEvolve-rsi 抽查维持 P1 vertical_port; 10445 Anydev-Auto → out_of_scope/exclude (harness 侧自主闭环不承载结果, 头条数字来自 Stage 1 Verifier); 10785 RSI4S-Bench P3→P1 vertical_port; 08756 SteeringRSI P1 vertical_port
+- L2 inc-l2-44 (6): 1 P3/confirmed/to_l3 (08318 初始技能 vs 优化器编辑受控隔离); 10884/08379 P3/pending_material/to_l2; 08766 Social Harness P3/partial/pending_experiment; 11310 P2 park; 09903 HER-Bench 抽查维持 P1 vertical_port
+- 抽查 seed 20261208 → 08539、09903（park 池按 seed 抽）均维持
+- Day shift selection-032 (ecb5e9d): 06756 CoEvo-RSI / 06911 HSA / 07857 Ambient Authority 发布 (ready 89→92)
