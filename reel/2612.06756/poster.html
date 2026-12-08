@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CoEvo-RSI：模型与 harness 协同演化时，一条轨迹该喂给谁</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1800px 1320px;margin:0}
+*{box-sizing:border-box}
+:root{--navy:#14263b;--navy2:#1d3550;--paper:#f3f1ea;--ink:#1d2a3a;--soft:#3b4a5c;--muted:#6b7888;--card:#ffffff;--line:#cfd4d9;
+ --teal:#1b8a7a;--teal-deep:#0f6a5d;--teal-bg:rgba(27,138,122,.12);--rust:#c2452d;--rust-deep:#9c3521;--rust-bg:rgba(194,69,45,.12);
+ --gold:#c98a1b;--gold-deep:#a86f0d;--sky:#8fb8e6;--sky-deep:#c9def5}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1800px;height:1320px;position:relative;overflow:hidden;display:flex}
+p{margin:0}
+.left{flex:0 0 604px;background:var(--navy);color:#e9eef4;padding:34px 34px 26px;display:flex;flex-direction:column;position:relative}
+.kicker{font-size:12.5px;letter-spacing:2.5px;color:#d9a03a;font-weight:bold}
+.left h1{font-size:29px;line-height:1.28;margin:10px 0 0;color:#fff;letter-spacing:-.5px;font-weight:bold}
+.left h1 em{font-style:normal;color:var(--sky-deep)}
+.left h1 em.r{color:#ffb59f}
+.lead{font-size:13px;color:#c3cedb;line-height:1.6;margin-top:10px}
+.lead b{color:#fff}
+.lh{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 6px}
+.lh h2{font-size:16px;margin:0;color:#fff}
+.lh small{font-size:10.8px;color:#9fb0c3}
+.lhl small{color:#56636f}
+.chip{background:var(--navy2);border:1px solid #2f4a69;border-radius:9px;padding:8px 11px;flex:0 0 auto}
+.chip h4{margin:0 0 2px;font-size:12.8px;color:#fff}
+.chip p{font-size:12px;line-height:1.5;color:#c3cedb}
+.chip p b{color:var(--sky-deep)}
+.chip.r{border-color:#7a4032}.chip.r h4{color:#ffb59f}.chip.r p b{color:#ffd3c6}
+.chips{display:flex;flex-direction:column;gap:7px;flex:0 0 auto}
+.note{font-size:11.6px;line-height:1.55;color:#aab8c8;margin-top:8px}
+.note b{color:#fff}
+.right{flex:1 1 auto;padding:30px 36px 22px 32px;display:flex;flex-direction:column;min-width:0}
+.right h2{font-size:17px;margin:0;color:var(--ink)}
+.right h2 small{font-size:11px;color:#56636f;font-weight:normal;margin-left:8px}
+.sub{font-size:12px;color:var(--soft);line-height:1.5;margin:3px 0 4px}
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;flex:0 0 auto;margin-top:6px}
+.kv{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+.kv h4{margin:0 0 2px;font-size:12.8px;color:var(--ink)}
+.kv p{font-size:12px;line-height:1.48;color:var(--soft)}
+.kv p b{color:var(--ink)}
+.kv.t{border-color:#9fcfc6;background:var(--teal-bg)}.kv.t h4{color:var(--teal-deep)}
+.kv.r{border-color:#e0b3a8;background:var(--rust-bg)}.kv.r h4{color:var(--rust-deep)}
+.kv.g{border-color:#dcc48a;background:rgba(201,138,23,.1)}.kv.g h4{color:#7d5206}
+.bottom{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-top:10px;flex:1 1 auto;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;min-height:0}
+.card h3{margin:0 0 4px;font-size:13.6px;color:var(--ink)}
+.card h3 span{font-size:10.8px;color:var(--muted);font-weight:normal;margin-left:6px}
+.lim{display:flex;flex-direction:column;gap:5px}
+.li{display:grid;grid-template-columns:10px 1fr;gap:7px;font-size:12.2px;line-height:1.46;color:var(--soft)}
+.li i{color:var(--rust);font-style:normal}
+.li b{color:var(--ink)}
+.use{font-size:12.2px;line-height:1.5;color:var(--soft)}
+.use b{color:var(--ink)}
+.foot{margin-top:auto;padding-top:8px;font-size:10.6px;color:#8fa1b5;line-height:1.45;border-top:1px solid #2f4a69}
+</style></head><body><main>
+<aside class="left">
+ <div class="kicker">SELECTION-032 · HARNESSRSI DAILY · 2612.06756 · F1/F2 · capability · 边界型：harness 自改是承载部分</div>
+ <h1>模型与 harness 一起演化时，<em>一条轨迹该喂给谁</em>？<br>全喂给双方会先升后降，<em class="r">静态路由会失配</em></h1>
+ <p class="lead">交替做两件事：harness 固定时用 GRPO 训练任务模型；模型固定时让编码 agent 改 harness 源码。先前系统要么<b>把同一批轨迹复用给两种更新</b>（冲突适应、侵蚀兼容性），要么<b>靠固定归因规则</b>（失败责任随时间转移后失配）。CoEvo-RSI 的核心是一个<b>轨迹分配器</b>：按"对方最新更新改变了什么"和"谁更可能修好这条失败"给每个任务对每个接收方打分。</p>
+ <div class="lh"><h2>一份轨迹，两条更新，给谁？</h2><small>§2.1 · §2.5 · 示意</small></div>
+ <svg viewBox="0 0 536 330" width="536" height="330" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="0" width="536" height="330" rx="10" fill="#1d3550" stroke="#2f4a69"/>
+<text x="16" y="22" font-size="12.5" font-weight="bold" fill="#c9def5">每轮：候选面板均匀抽出 → 两个接收方各自打分 → 各取所需</text>
+<rect x="18" y="40" width="150" height="60" rx="8" fill="rgba(143,184,230,.16)" stroke="#8fb8e6"/>
+<text x="93" y="62" font-size="13" font-weight="bold" text-anchor="middle" fill="#ffffff">候选面板</text>
+<text x="93" y="82" font-size="11" text-anchor="middle" fill="#c9def5">任务均匀抽出，面板轮换</text>
+<rect x="18" y="118" width="150" height="92" rx="8" fill="rgba(27,138,122,.18)" stroke="#1b8a7a"/>
+<text x="93" y="140" font-size="13" font-weight="bold" text-anchor="middle" fill="#ffffff">模型 θ 更新</text>
+<text x="93" y="158" font-size="11" text-anchor="middle" fill="#c3cedb">harness 固定 · GRPO</text>
+<text x="93" y="174" font-size="11" text-anchor="middle" fill="#c3cedb">二元 verifier 奖励</text>
+<text x="93" y="196" font-size="11" text-anchor="middle" fill="#9fe0d3">按分数归一化采样 mini-batch</text>
+<rect x="18" y="228" width="150" height="86" rx="8" fill="rgba(201,138,23,.16)" stroke="#c98a1b"/>
+<text x="93" y="250" font-size="13" font-weight="bold" text-anchor="middle" fill="#ffffff">harness 更新</text>
+<text x="93" y="268" font-size="11" text-anchor="middle" fill="#c3cedb">模型固定 · 编码 agent</text>
+<text x="93" y="284" font-size="11" text-anchor="middle" fill="#c3cedb">改指令/工具/记忆/控制流</text>
+<text x="93" y="304" font-size="11" text-anchor="middle" fill="#f0d19a">同一分数取 Top-K + 完整轨迹</text>
+<rect x="206" y="84" width="150" height="170" rx="8" fill="rgba(194,69,45,.2)" stroke="#c2452d"/>
+<text x="281" y="108" font-size="13" font-weight="bold" text-anchor="middle" fill="#ffffff">分配器</text>
+<text x="281" y="128" font-size="11" text-anchor="middle" fill="#ffd3c6">对方最新更新的</text>
+<text x="281" y="144" font-size="11" text-anchor="middle" fill="#ffd3c6">Behavioral-Change</text>
+<text x="281" y="166" font-size="11" text-anchor="middle" fill="#ffd3c6">× 既往干预成功率</text>
+<text x="281" y="182" font-size="11" text-anchor="middle" fill="#ffd3c6">加权的 Self-Judgment</text>
+<text x="281" y="206" font-size="10.5" text-anchor="middle" fill="#ffb59f">任务可以"对模型有信息"</text>
+<text x="281" y="221" font-size="10.5" text-anchor="middle" fill="#ffb59f">和"对 harness 有信息"</text>
+<text x="281" y="236" font-size="10.5" text-anchor="middle" fill="#ffb59f">出于不同原因</text>
+<line x1="168" y1="70" x2="204" y2="150" stroke="#8fb8e6" stroke-width="1.5"/>
+<polygon points="206,153 197,148 200,141" fill="#8fb8e6"/>
+<line x1="206" y1="200" x2="170" y2="164" stroke="#9fe0d3" stroke-width="1.5"/>
+<polygon points="168,162 178,164 175,171" fill="#9fe0d3"/>
+<line x1="206" y1="240" x2="170" y2="270" stroke="#f0d19a" stroke-width="1.5"/>
+<polygon points="168,272 178,272 175,264" fill="#f0d19a"/>
+<text x="372" y="104" font-size="11.5" font-weight="bold" fill="#ffffff">同一轮里</text>
+<text x="372" y="124" font-size="11" fill="#c3cedb">模型消费前一轮 harness</text>
+<text x="372" y="139" font-size="11" fill="#c3cedb">引起的变化 → 训练 →</text>
+<text x="372" y="154" font-size="11" fill="#c3cedb">产生模型侧变化给 harness</text>
+<text x="372" y="180" font-size="11.5" font-weight="bold" fill="#ffffff">测量</text>
+<text x="372" y="200" font-size="11" fill="#c3cedb">只比较恰好相差一个</text>
+<text x="372" y="215" font-size="11" fill="#c3cedb">组件的相邻状态；</text>
+<text x="372" y="230" font-size="11" fill="#c3cedb">成功与成功执行的 token</text>
+<text x="372" y="245" font-size="11" fill="#c3cedb">成本一起看</text>
+<text x="372" y="272" font-size="11.5" font-weight="bold" fill="#ffffff">提交门</text>
+<text x="372" y="292" font-size="11" fill="#c3cedb">路径守卫 · 安全 linter ·</text>
+<text x="372" y="307" font-size="11" fill="#c3cedb">编译 · 单元测试 · 回归套件</text>
+ </svg>
+ <div class="lh"><h2>两个信号，各管一种情形</h2><small>§2.3 · §2.4</small></div>
+ <div class="chips">
+  <div class="chip"><h4>Behavioral-Change：对方刚改了什么</h4><p>对每个任务在相邻状态各抽少量 rollout，看<b>成功率和成功执行成本</b>变了多少；改善与退步都算。harness 编辑改变了某任务的成功 → 该任务进下一次模型更新；模型训练让某任务退步 → 提示 evolver 复查 harness 假设。<b>成功但成本变了的任务也会被优先</b>。</p></div>
+  <div class="chip r"><h4>Self-Judgment：谁更可能修好这条失败</h4><p>对失败轨迹做一次<b>事后</b>调用（不改轨迹、不进训练），问任务模型"哪个组件更可能改善结果"，逐任务多数票。它的权重 = 此前被路由干预中<b>干预增益为正的比例</b>：判断者弱，分配就退回按变化路由；训练后期变化变小，持续失败的优先级靠它保留。</p></div>
+ </div>
+ <p class="note"><b>精确混合解释</b>（§2.2）：归一化后，模型采样恰是"按变化量"与"按归因"两种采样的一次混合，归因份额由干预反馈系数决定。Self-Judgment 的校准用<b>独立于路由</b>抽取的失败任务做：同一起点各做一次小的仅模型更新与仅 harness 编辑（丢弃分支），比较增益得标签；校准干预占用每轮预算的一部分。</p>
+ <p class="foot">来源：arXiv 2612.06756v1 · CoEvo-RSI: A Recursive Self-Improvement Framework for Long-Horizon Model–Harness Co-Evolution · Wu, Zhu, Hu, Shen, Liu, Pan, Ho, Xu · 逐数溯源见 SOURCE.md · QA 见 QA.md（程序化实检，pending_visual_qa） · HarnessRSI Daily · Selection 032 · 2026-12-08 · glm-5.4[1m]</p>
+</aside>
+<section class="right">
+ <h2>为什么要看对方：同一演化运行里的跨检查点配对<small>§3.2 · Figure 2 · 留出任务成功率（%）</small></h2>
+ <p class="sub">把同一次 CoEvo-RSI 运行中不同阶段的模型与 harness 交叉配对。对角线（配对）随轮次上升；偏离对角线后，<b>后期 harness 并非对早期模型也更好</b>，而后期模型在早期 harness 下通常更好——失配是<b>有方向</b>的，不能用普通训练进步解释。</p>
+ <svg viewBox="0 0 1128 330" width="1128" height="330" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif" style="flex:0 0 auto">
+<text x="60" y="22" font-size="12" font-weight="bold" fill="#1d2a3a">模型检查点 ＼ harness 检查点</text>
+<text x="332" y="22" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#6b7888">H0（初始）</text>
+<text x="460" y="22" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#6b7888">H13</text>
+<text x="588" y="22" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#6b7888">H26</text>
+<text x="716" y="22" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#6b7888">H40</text>
+<text x="120" y="62" font-size="12.5" font-weight="bold" text-anchor="end" fill="#6b7888">M0 · round 0</text>
+<text x="120" y="130" font-size="12.5" font-weight="bold" text-anchor="end" fill="#6b7888">M13</text>
+<text x="120" y="198" font-size="12.5" font-weight="bold" text-anchor="end" fill="#6b7888">M26</text>
+<text x="120" y="266" font-size="12.5" font-weight="bold" text-anchor="end" fill="#6b7888">M40 · 最终</text>
+<!-- row M0 -->
+<rect x="272" y="34" width="120" height="56" rx="6" fill="#e8e4da" stroke="#9aa3ad"/>
+<text x="332" y="68" font-size="15" font-weight="bold" text-anchor="middle" fill="#1d2a3a">23.8</text>
+<rect x="400" y="34" width="120" height="56" rx="6" fill="#f6f4ee" stroke="#cfd4d9" stroke-dasharray="4 3"/>
+<rect x="528" y="34" width="120" height="56" rx="6" fill="#f6f4ee" stroke="#cfd4d9" stroke-dasharray="4 3"/>
+<rect x="656" y="34" width="120" height="56" rx="6" fill="#f6f4ee" stroke="#cfd4d9" stroke-dasharray="4 3"/>
+<!-- row M13 -->
+<rect x="272" y="102" width="120" height="56" rx="6" fill="#f6f4ee" stroke="#cfd4d9" stroke-dasharray="4 3"/>
+<rect x="400" y="102" width="120" height="56" rx="6" fill="rgba(27,138,122,.16)" stroke="#1b8a7a" stroke-width="1.5"/>
+<text x="460" y="136" font-size="15" font-weight="bold" text-anchor="middle" fill="#0f6a5d">35.4</text>
+<rect x="528" y="102" width="120" height="56" rx="6" fill="rgba(194,69,45,.14)" stroke="#c2452d"/>
+<text x="588" y="136" font-size="15" font-weight="bold" text-anchor="middle" fill="#9c3521">34.6</text>
+<rect x="656" y="102" width="120" height="56" rx="6" fill="rgba(194,69,45,.14)" stroke="#c2452d"/>
+<text x="716" y="136" font-size="15" font-weight="bold" text-anchor="middle" fill="#9c3521">33.0</text>
+<!-- row M26 -->
+<rect x="272" y="170" width="120" height="56" rx="6" fill="#f6f4ee" stroke="#cfd4d9" stroke-dasharray="4 3"/>
+<rect x="400" y="170" width="120" height="56" rx="6" fill="#f6f4ee" stroke="#cfd4d9" stroke-dasharray="4 3"/>
+<rect x="528" y="170" width="120" height="56" rx="6" fill="rgba(27,138,122,.16)" stroke="#1b8a7a" stroke-width="1.5"/>
+<text x="588" y="204" font-size="15" font-weight="bold" text-anchor="middle" fill="#0f6a5d">40.8</text>
+<rect x="656" y="170" width="120" height="56" rx="6" fill="rgba(194,69,45,.14)" stroke="#c2452d"/>
+<text x="716" y="204" font-size="15" font-weight="bold" text-anchor="middle" fill="#9c3521">39.6</text>
+<!-- row M40 -->
+<rect x="272" y="238" width="120" height="56" rx="6" fill="rgba(201,138,23,.14)" stroke="#c98a1b"/>
+<text x="332" y="272" font-size="15" font-weight="bold" text-anchor="middle" fill="#a86f0d">34.2</text>
+<rect x="400" y="238" width="120" height="56" rx="6" fill="#f6f4ee" stroke="#cfd4d9" stroke-dasharray="4 3"/>
+<rect x="528" y="238" width="120" height="56" rx="6" fill="#f6f4ee" stroke="#cfd4d9" stroke-dasharray="4 3"/>
+<rect x="656" y="238" width="120" height="56" rx="6" fill="rgba(27,138,122,.16)" stroke="#1b8a7a" stroke-width="1.5"/>
+<text x="716" y="272" font-size="15" font-weight="bold" text-anchor="middle" fill="#0f6a5d">44.6</text>
+<text x="796" y="60" font-size="11.5" fill="#3b4a5c">灰实心 = round 0 起点；</text>
+<text x="796" y="76" font-size="11.5" fill="#3b4a5c">金色 = 最终模型配初始 harness；</text>
+<text x="796" y="92" font-size="11.5" fill="#3b4a5c">虚线空格 = 缓存未报告该格</text>
+<text x="796" y="122" font-size="12" font-weight="bold" fill="#0f6a5d">绿 = 配对（对角线）</text>
+<text x="796" y="138" font-size="11.5" fill="#3b4a5c">23.8 → 35.4 → 40.8 → 44.6</text>
+<text x="796" y="166" font-size="12" font-weight="bold" fill="#9c3521">红 = 早期模型配后期 harness</text>
+<text x="796" y="182" font-size="11.5" fill="#3b4a5c">M13：35.4 → 34.6 / 33.0</text>
+<text x="796" y="198" font-size="11.5" fill="#3b4a5c">M26：40.8 → 39.6（H40）</text>
+<text x="796" y="226" font-size="12" font-weight="bold" fill="#a86f0d">最终模型：H0 34.2 → H40 44.6</text>
+<text x="796" y="242" font-size="11.5" fill="#3b4a5c">演化出的 harness 对最终模型值 +10.4 点</text>
+<text x="796" y="268" font-size="11" font-weight="bold" fill="#1d2a3a">失配缺口（相对两个配对状态中较好者）</text>
+<rect x="796" y="276" width="40" height="11" rx="3" fill="rgba(194,69,45,.4)"/>
+<text x="843" y="285" font-size="11.5" fill="#3b4a5c">相邻检查点 5.2 点</text>
+<rect x="796" y="292" width="105" height="11" rx="3" fill="rgba(194,69,45,.85)"/>
+<text x="908" y="301" font-size="11.5" fill="#3b4a5c">最远配对 13.6 点</text>
+<text x="796" y="320" font-size="11" fill="#6b7888">HASE 同向，配对与错配的差距更小（Figure 2b）。</text>
+ </svg>
+ <div class="trio">
+  <div class="kv t"><h4>对角线：配对检查点一路上升</h4><p>留出成功率 <b>23.8</b>（round 0）→ <b>35.4 / 40.8 / 44.6</b>（rounds 13 / 26 / 40）。两个组件一起演化时，改善在配对状态下是相容的。</p></div>
+  <div class="kv r"><h4>错配：后期 harness 让早期模型退步</h4><p>M13 配 H26 / H40：<b>35.4 → 34.6 / 33.0</b>；M26 配 H40：<b>40.8 → 39.6</b>。但后期模型在固定 harness 下普遍更好——不相容是<b>单向</b>的，反映的是彼此对同时代对方的特化。</p></div>
+  <div class="kv g"><h4>推论：经验的信息量取决于"对方刚改了什么"</h4><p>一次模型更新后有信息量的经验，在一次 harness 更新后未必同样有信息量，反之亦然。这就是分配器要<b>按接收方分别打分</b>的理由（§3.2 末段）。</p></div>
+ </div>
+ <div class="lh lhl" style="margin-top:12px"><h2 style="color:#1d2a3a">固定更新循环、evolver、优化器、rollout 上限与数据划分，只换分配规则</h2><small>§3.4 · Figure 3 · 曲线数值不在缓存，只画原文的定性陈述</small></div>
+ <div class="rules" style="display:grid;grid-template-columns:830px 1fr;gap:12px;flex:0 0 auto;align-items:stretch"><svg viewBox="0 0 830 232" width="830" height="232" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif" style="flex:0 0 auto">
+<text x="0" y="14" font-size="11.5" fill="#6b7888">规则</text>
+<text x="230" y="14" font-size="11.5" fill="#6b7888">Terminal-Bench 2（TB2）/ SearchQA 上的原文陈述（示意：折线只表达方向，不对应读数）</text>
+<line x1="0" y1="22" x2="1128" y2="22" stroke="#cfd4d9"/>
+<text x="0" y="42" font-size="12.2" font-weight="bold" fill="#1d2a3a">B0 均匀采样</text>
+<text x="260" y="42" font-size="11.5" fill="#3b4a5c">对照起点</text>
+<text x="0" y="70" font-size="12.2" font-weight="bold" fill="#9c3521">B1 全部轨迹给双方</text>
+<text x="260" y="70" font-size="11.5" fill="#3b4a5c">"更多经验"：先升后降</text>
+<polyline points="620,64 660,52 700,40 740,46 780,56 820,62" fill="none" stroke="#c2452d" stroke-width="2"/>
+<text x="0" y="98" font-size="12.2" font-weight="bold" fill="#1d2a3a">B2 成功过滤（HarnessForge）</text>
+<text x="260" y="98" font-size="11.5" fill="#3b4a5c">更有选择性，长程进展有限</text>
+<polyline points="620,64 660,54 700,48 740,46 780,46 820,46" fill="none" stroke="#6b7888" stroke-width="2"/>
+<text x="0" y="126" font-size="12.2" font-weight="bold" fill="#9c3521">B3 FIFO 重放（HarnessX）</text>
+<text x="260" y="126" font-size="11.5" fill="#3b4a5c">"留最近的"：快升后下降</text>
+<polyline points="620,66 660,50 700,42 740,50 780,58 820,64" fill="none" stroke="#c2452d" stroke-width="2"/>
+<text x="0" y="154" font-size="12.2" font-weight="bold" fill="#1d2a3a">B4 概念验证门（HASE）</text>
+<text x="260" y="154" font-size="11.5" fill="#3b4a5c">长程进展有限</text>
+<polyline points="620,64 660,54 700,48 740,46 780,46 820,46" fill="none" stroke="#6b7888" stroke-width="2"/>
+<text x="0" y="182" font-size="12.2" font-weight="bold" fill="#9c3521">B5 静态"失败→harness"</text>
+<text x="260" y="182" font-size="11.5" fill="#3b4a5c">初期改善，约若干轮后下降</text>
+<polyline points="620,64 660,52 700,44 740,48 780,58 820,66" fill="none" stroke="#c2452d" stroke-width="2"/>
+<text x="0" y="210" font-size="12.2" font-weight="bold" fill="#1d2a3a">B6 熵采样</text>
+<text x="260" y="210" font-size="11.5" fill="#3b4a5c">所绘最强的替代规则</text>
+<polyline points="620,64 660,52 700,44 740,40 780,38 820,37" fill="none" stroke="#6b7888" stroke-width="2"/>
+</svg><div class="kv t" style="flex:1 1 auto;min-width:0"><h4>CoEvo-RSI（对方感知分配）与其它对照臂</h4><p>起步更慢，在 Terminal-Bench 2 与 SearchQA 上被若干基线领先，若干轮后反超并持续到 round 40；三个基准收于峰值，SWE-bench Pro 低于峰值若干点（数值被剥离）。主结果五个种子。<br>作者报告 Table 1：四个基准上都超过最强基线，平均最终分高于 HELIX-A 与初始人工 harness——这些读数在缓存里是数学元素，本张不写数字。<br>其它臂：harness-only 的 AHE / Self-Harness、三个人工 harness、预算匹配的 test-time scaling；SIA 与 Self-Harness 逐渐丢回早期增益。</p></div></div>
+ <div class="bottom">
+  <div class="card">
+   <h3>读法边界<span>§3.1 · Limitations 不在缓存 · 本期核对</span></h3>
+   <div class="lim">
+    <div class="li"><i>·</i><div><b>范围</b>：harness 侧自改是承载部分——evolver 每轮自主改 harness 源码并经机械门提交；去掉它就没有"对方更新"这个信号。按边界型收录，权重侧是标准 GRPO，贡献在分配器。</div></div>
+    <div class="li"><i>·</i><div><b>设置</b>：40 轮、四个基准；默认 Qwen3.5-35B-A3B 同作任务模型、judge 与 evolver；每轮 rollout 上限固定，测量 / 校准干预 / 编辑验证 / 训练共用；演化与留出任务分离（TB2 留出 pinned 2.0 集；SWE-bench Pro 在 SWE-Gym 演化、留出 public set；GAIA 私有测试集一次提交）。</div></div>
+    <div class="li"><i>·</i><div><b>缺的臂</b>：缓存里没有同循环的"仅权重"臂；harness-only 对照是别的方法（AHE / Self-Harness），不是本方法去掉 evolver。</div></div>
+    <div class="li"><i>·</i><div><b>不在缓存</b>：Table 1 / Figure 3 读数、§3.5 以后（Behavioral-Change 与 Self-Judgment 的分别消融、路由准确率、迁移、horizon、harness 分析）、Appendix F 的 token / GPU-hours 成本、Appendix N 的 Self-Judgment 校准结果。</div></div>
+    <div class="li"><i>·</i><div><b>同模型三职</b>：Self-Judgment 的判断者与执行器 / evolver 同为一个模型；其权重由实测干预成功率设定并用丢弃分支探针校准，但校准结果不可见。</div></div>
+   </div>
+  </div>
+  <div class="card">
+   <h3>对本仓读者</h3>
+   <p class="use">ready 池里有"两层交叉"（<b>2611.15268</b>：同一 12B 自写规则又自训权重，规则救没解出的题、权重稳住本来会的题）和"harness 挑要学的再蒸进权重"（<b>2610.31401 HERD</b>），但都是单向或终态交叉；本篇新增的是<b>耦合环里的分配问题</b>——同一份证据该驱动哪个更新、为什么全给双方会崩、为什么固定规则会失配，并用固定循环只换 7 条规则做对照。跨检查点配对的做法与 <b>2612.06167</b> 分离编辑者 / 目标的思路同族，但这里读到的是<b>模型–harness 失配有方向</b>。与 <b>2612.04951</b> 的"预算先花在模型"不同：那边分的是<b>算力预算</b>，这边分的是<b>证据</b>（轨迹），rollout 上限两边都固定。</p>
+  </div>
+ </div>
+</section>
+</main></body></html>

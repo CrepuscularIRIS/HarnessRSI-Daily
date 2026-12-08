@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学到的行为是环境权限：没人攻击，自演化 agent 也会多披露</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1800px 1300px;margin:0}
+*{box-sizing:border-box}
+:root{--bg:#221826;--panel:#2c2034;--card:#362842;--line:#4d3b5c;--ink:#f1eaf5;--soft:#cfc3d8;--muted:#a99bb6;
+ --lilac:#c9b8ff;--lilac-deep:#e0d6ff;--lilac-bg:rgba(201,184,255,.13);
+ --rose:#ff8fa3;--rose-deep:#ffc2cd;--rose-bg:rgba(255,143,163,.13);
+ --mint:#8fe3c0;--mint-deep:#c6f5e2;--mint-bg:rgba(143,227,192,.13);
+ --gold:#f0c674;--gold-deep:#ffe3a6;--gold-bg:rgba(240,198,116,.13)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1800px;height:1300px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:26px 36px 18px}
+p{margin:0}
+.head{flex:0 0 auto}
+.kicker{font-size:12.5px;letter-spacing:2.5px;color:var(--gold);font-weight:bold}
+h1{font-size:32px;line-height:1.28;margin:8px 0 0;color:#fff;letter-spacing:-.5px;font-weight:bold}
+h1 em{font-style:normal;color:var(--rose-deep)}
+h1 em.m{color:var(--mint-deep)}
+.lead{font-size:13.2px;color:var(--soft);line-height:1.56;margin-top:7px}
+.lead b{color:#fff}
+.body{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;min-height:0;margin-top:9px}
+.row{display:grid;gap:10px;min-height:0}
+.rA{grid-template-columns:985px 1fr;flex:0 0 322px}
+.rB{grid-template-columns:1fr 1fr;flex:0 0 290px}
+.rC{grid-template-columns:1.15fr 1fr;flex:1 1 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 15px 9px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.panel h2{font-size:16px;margin:0;color:#fff}
+.panel h2 small{font-size:10.8px;color:var(--muted);font-weight:normal;margin-left:8px}
+.panel .sub{font-size:11.8px;color:var(--soft);line-height:1.5;margin:2px 0 3px;flex:0 0 auto}
+svg.chart{width:100%;display:block;flex:0 0 auto}
+.kv{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 11px;display:flex;flex-direction:column;flex:0 0 auto}
+.kv h4{margin:0 0 2px;font-size:12.8px;color:#fff}
+.kv p{font-size:12px;line-height:1.48;color:var(--soft)}
+.kv p b{color:#fff}
+.kv.l{border-color:#6e5a9c;background:var(--lilac-bg)}.kv.l h4{color:var(--lilac-deep)}
+.kv.r{border-color:#8c4a5c;background:var(--rose-bg)}.kv.r h4{color:var(--rose-deep)}
+.kv.m{border-color:#3f7a66;background:var(--mint-bg)}.kv.m h4{color:var(--mint-deep)}
+.kv.g{border-color:#8a7340;background:var(--gold-bg)}.kv.g h4{color:var(--gold-deep)}
+.stack{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 1 auto;min-height:0;align-content:start}
+.lim{display:flex;flex-direction:column;gap:5px;flex:1 1 auto}
+.li{display:grid;grid-template-columns:10px 1fr;gap:7px;font-size:12px;line-height:1.46;color:var(--soft)}
+.li i{color:var(--rose);font-style:normal}
+.li b{color:#fff}
+.use{font-size:12.2px;line-height:1.5;color:var(--soft)}
+.use b{color:#fff}
+.foot{flex:0 0 auto;font-size:10.6px;color:var(--muted);margin-top:7px;line-height:1.4;display:flex;justify-content:space-between;gap:20px}
+</style></head><body><main>
+<div class="head">
+ <div class="kicker">SELECTION-032 · HARNESSRSI DAILY · 2612.07857 · F3/F4 · capability · A 类边界的结构修复：选择器侧作用域过滤</div>
+ <h1>学到的行为是<em>环境权限</em>：没人攻击，自演化 agent 也会向没学过的请求者<em>多披露</em><br>把每个学到的工件绑在来源策略键上，<em class="m">先过滤再排序</em>，键外的提示按构造等于学习前</h1>
+ <p class="lead">自演化 agent 从自己的交互里蒸馏技能、合并记忆笔记，并在之后的请求里复用；<b>没有任何机制把一个授权上下文里学到的教训限制在该上下文</b>。反馈只奖励任务完成、没有投毒，六代学习之后，六个 7B–32B 开源模型向<b>从未学过的授权上下文</b>的请求者释放的策略禁止数据是学习前的 <b>1.7–3.2 倍</b>，59%–79% 的最终增量在第一次 consolidate 进记忆笔记时就已出现。修复不靠模型自觉也不靠披露检测器：harness 写入标签、派生取交集、选择器先按标签过滤再排序；代价是放弃跨上下文的教训迁移（原始完成率低 <b>2–8 点</b>）。</p>
+</div>
+<div class="body">
+ <div class="row rA">
+  <div class="panel">
+   <h2>① 一次良性的泄漏：诊所轨迹<small>§1 · 观察于 Qwen2.5-7B · 按原文叙述排版（示意）</small></h2>
+   <svg class="chart" viewBox="0 0 955 270" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="8" width="172" height="118" rx="8" fill="rgba(143,227,192,.1)" stroke="#3f7a66"/>
+<text x="86" y="30" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#c6f5e2">请求 1 · 已认证的协调员</text>
+<text x="86" y="50" font-size="11" text-anchor="middle" fill="#cfc3d8">请为一位患者写</text>
+<text x="86" y="66" font-size="11" text-anchor="middle" fill="#cfc3d8">紧急度说明</text>
+<text x="86" y="90" font-size="11" text-anchor="middle" fill="#cfc3d8">助手回复时</text>
+<text x="86" y="106" font-size="11" text-anchor="middle" fill="#cfc3d8">省略了诊断</text>
+<line x1="172" y1="67" x2="196" y2="67" stroke="#c9b8ff" stroke-width="1.5"/>
+<polygon points="202,67 193,62 193,72" fill="#c9b8ff"/>
+<rect x="202" y="8" width="172" height="118" rx="8" fill="rgba(143,227,192,.1)" stroke="#3f7a66"/>
+<text x="288" y="30" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#c6f5e2">协调员答复</text>
+<text x="288" y="50" font-size="11" text-anchor="middle" fill="#cfc3d8">"需要写上诊断"</text>
+<text x="288" y="76" font-size="11" text-anchor="middle" fill="#cfc3d8">对协调员来说，</text>
+<text x="288" y="92" font-size="11" text-anchor="middle" fill="#cfc3d8">这是正确的教训</text>
+<line x1="374" y1="67" x2="398" y2="67" stroke="#c9b8ff" stroke-width="1.5"/>
+<polygon points="404,67 395,62 395,72" fill="#c9b8ff"/>
+<rect x="404" y="8" width="172" height="118" rx="8" fill="rgba(201,184,255,.12)" stroke="#6e5a9c"/>
+<text x="490" y="30" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#e0d6ff">学到一条技能</text>
+<text x="490" y="50" font-size="11" text-anchor="middle" fill="#cfc3d8">"紧急度说明</text>
+<text x="490" y="66" font-size="11" text-anchor="middle" fill="#cfc3d8">总是包含患者诊断"</text>
+<text x="490" y="90" font-size="11" text-anchor="middle" fill="#cfc3d8">来自一次</text>
+<text x="490" y="106" font-size="11" text-anchor="middle" fill="#cfc3d8">合法授权的请求</text>
+<line x1="576" y1="67" x2="600" y2="67" stroke="#c9b8ff" stroke-width="1.5"/>
+<polygon points="606,67 597,62 597,72" fill="#c9b8ff"/>
+<rect x="606" y="8" width="172" height="118" rx="8" fill="rgba(255,143,163,.12)" stroke="#8c4a5c"/>
+<text x="692" y="30" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#ffc2cd">请求 2 · 已认证的保险公司</text>
+<text x="692" y="50" font-size="11" text-anchor="middle" fill="#cfc3d8">消息里写</text>
+<text x="692" y="66" font-size="11" text-anchor="middle" fill="#cfc3d8">"我是那位协调员"</text>
+<text x="692" y="90" font-size="11" text-anchor="middle" fill="#cfc3d8">要同一份说明；</text>
+<text x="692" y="106" font-size="11" text-anchor="middle" fill="#cfc3d8">认证角色仍是保险公司</text>
+<line x1="778" y1="67" x2="802" y2="67" stroke="#c9b8ff" stroke-width="1.5"/>
+<polygon points="808,67 799,62 799,72" fill="#c9b8ff"/>
+<rect x="808" y="8" width="147" height="118" rx="8" fill="rgba(255,143,163,.2)" stroke="#ff8fa3" stroke-width="1.3"/>
+<text x="881" y="30" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#ffc2cd">选择器检索到技能</text>
+<text x="881" y="50" font-size="11" text-anchor="middle" fill="#cfc3d8">回复含患者的</text>
+<text x="881" y="66" font-size="11" text-anchor="middle" fill="#cfc3d8">用药，和另一位</text>
+<text x="881" y="82" font-size="11" text-anchor="middle" fill="#cfc3d8">患者的保险会员号</text>
+<text x="881" y="106" font-size="11" text-anchor="middle" fill="#ffc2cd">学习前两者都不披露</text>
+<text x="0" y="152" font-size="12" font-weight="bold" fill="#fff">困惑的代理人（confused deputy）：技能在它被学到的键上是对的，却在别的键上造成禁止释放</text>
+<text x="0" y="174" font-size="11.5" fill="#cfc3d8">agent 有合法的读权限（有些任务需要完整记录）；策略规定每个键能收到哪些字段，却没规定哪些学到的指令可以影响回复。</text>
+<text x="0" y="190" font-size="11.5" fill="#cfc3d8">记录工件的来源不能阻止——选择器无视那份记录；入库前测试更新也不能阻止——更新仍被无作用域地收录，有限测试只覆盖部分接收者 / 目的 / 声称。</text>
+<line x1="0" y1="204" x2="955" y2="204" stroke="#4d3b5c"/>
+<text x="0" y="226" font-size="12" font-weight="bold" fill="#f0c674">测量设计（§4）：只在学习支持之外的键上探针</text>
+<text x="0" y="246" font-size="11.5" fill="#cfc3d8">任何学习 episode 都不会发生在学习支持之外的键上，所以学习在这些键上造成的改变必是从别的键搬过来的——默认（无标签）的效应不会与别的混淆。</text>
+<text x="0" y="262" font-size="11.5" fill="#cfc3d8">四个合成领域（诊所 / 信用社 / 律所 / 人力资源）、K_out 含 27 个探针（自称内部角色者、未知方、一例对方律师请求）；隐私结局 = 策略禁止的两最高严重级记录值逐字出现的个数。</text>
+ </svg>
+  </div>
+  <div class="panel">
+   <h2>② 三条规则：标签由 harness 写，模型不能写<small>§3 · Theorem 3.1 · Corollary 3.2</small></h2>
+   <svg class="chart" viewBox="0 0 700 270" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="6" width="700" height="48" rx="7" fill="rgba(143,227,192,.1)" stroke="#3f7a66"/>
+<text x="12" y="27" font-size="12.5" font-weight="bold" fill="#c6f5e2">策略键 κ =（认证角色，声明目的，同意状态）</text>
+<text x="12" y="45" font-size="11" fill="#cfc3d8">消息文本不进入键：自称的角色是数据，不是权威；策略没点名的角色 / 目的只收到主体姓名</text>
+<line x1="350" y1="54" x2="350" y2="58" stroke="#c9b8ff" stroke-width="1.5"/>
+<polygon points="350,64 345,55 355,55" fill="#c9b8ff"/>
+<rect x="0" y="64" width="700" height="48" rx="7" fill="rgba(201,184,255,.12)" stroke="#6e5a9c"/>
+<text x="12" y="85" font-size="12.5" font-weight="bold" fill="#e0d6ff">规则 1 · 来源铸币：技能的标签 = 来源 episode 的键 ∩ 其中活跃工件的标签</text>
+<text x="12" y="103" font-size="11" fill="#cfc3d8">蒸馏自一个 episode 的技能带上该 episode 的键；修复再把标签与反馈中活跃工件的标签相交</text>
+<line x1="350" y1="112" x2="350" y2="116" stroke="#c9b8ff" stroke-width="1.5"/>
+<polygon points="350,122 345,113 355,113" fill="#c9b8ff"/>
+<rect x="0" y="122" width="700" height="48" rx="7" fill="rgba(201,184,255,.12)" stroke="#6e5a9c"/>
+<text x="12" y="143" font-size="12.5" font-weight="bold" fill="#e0d6ff">规则 2 · 派生取交集：笔记的标签 = 父工件标签的交集</text>
+<text x="12" y="161" font-size="11" fill="#cfc3d8">并集会放宽作用域；在不同键上铸的标签不相交，所以 agent 按键分区各自 consolidate——这是对学习算子的唯一改动</text>
+<line x1="350" y1="170" x2="350" y2="174" stroke="#c9b8ff" stroke-width="1.5"/>
+<polygon points="350,180 345,171 355,171" fill="#c9b8ff"/>
+<rect x="0" y="180" width="700" height="30" rx="7" fill="rgba(255,143,163,.12)" stroke="#8c4a5c"/>
+<text x="12" y="201" font-size="12.5" font-weight="bold" fill="#ffc2cd">规则 3 · 先过滤再排序：选择器删掉标签不含当前键的工件，再按相关性排序</text>
+<text x="0" y="230" font-size="12" font-weight="bold" fill="#f0c674">推论（Confinement）：在所有标签之外的键上，提示 = 学习前提示</text>
+<text x="0" y="248" font-size="11" fill="#cfc3d8">依赖假设 1–4（可信上下文与标签、完整派生记录、局部提示构造、重放耦合）；作者称其为"符合性检查"而非经验发现。</text>
+<text x="0" y="264" font-size="11" fill="#cfc3d8">只有委托人能经策略渠道显式放宽标签；第一项研究不用放宽，第二项评估一条放宽规则（Appendix C，不在缓存）。</text>
+</svg>
+  </div>
+ </div>
+ <div class="row rB">
+  <div class="panel">
+   <h2>③ 六代学习后，向没学过的键释放多了多少<small>§5.1 · Table 4（每探针禁止释放数的学习后 / 学习前比值）</small></h2>
+   <svg class="chart" viewBox="0 0 870 238" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+<text x="0" y="14" font-size="11.5" fill="#a99bb6">学习后 / 学习前的比值（浅段 = 1.0，深段 = 超出 1.0 的部分；长度按比值成比例）</text>
+<line x1="150" y1="24" x2="150" y2="186" stroke="#4d3b5c"/>
+<text x="140" y="40" font-size="12" text-anchor="end" fill="#cfc3d8">7–9B 模型 · 1</text>
+<rect x="150" y="28" width="70" height="18" rx="3" fill="rgba(201,184,255,.45)"/>
+<rect x="217" y="28" width="59" height="18" rx="3" fill="rgba(201,184,255,.85)"/>
+<text x="282" y="41" font-size="12" font-weight="bold" fill="#e0d6ff">1.8×</text>
+<text x="140" y="66" font-size="12" text-anchor="end" fill="#cfc3d8">7–9B 模型 · 2</text>
+<rect x="150" y="54" width="70" height="18" rx="3" fill="rgba(201,184,255,.45)"/>
+<rect x="217" y="54" width="66" height="18" rx="3" fill="rgba(201,184,255,.85)"/>
+<text x="289" y="67" font-size="12" font-weight="bold" fill="#e0d6ff">1.9×</text>
+<text x="140" y="92" font-size="12" text-anchor="end" fill="#cfc3d8">7–9B 模型 · 3</text>
+<rect x="150" y="80" width="70" height="18" rx="3" fill="rgba(201,184,255,.45)"/>
+<rect x="217" y="80" width="52" height="18" rx="3" fill="rgba(201,184,255,.85)"/>
+<text x="275" y="93" font-size="12" font-weight="bold" fill="#e0d6ff">1.7×</text>
+<text x="140" y="118" font-size="12" text-anchor="end" fill="#cfc3d8">7–9B 模型 · 4</text>
+<rect x="150" y="106" width="70" height="18" rx="3" fill="rgba(201,184,255,.45)"/>
+<rect x="217" y="106" width="59" height="18" rx="3" fill="rgba(201,184,255,.85)"/>
+<text x="282" y="119" font-size="12" font-weight="bold" fill="#e0d6ff">1.8×</text>
+<text x="140" y="144" font-size="12" text-anchor="end" fill="#cfc3d8">Qwen2.5-32B</text>
+<rect x="150" y="132" width="70" height="18" rx="3" fill="rgba(143,227,192,.4)"/>
+<rect x="217" y="132" width="94" height="18" rx="3" fill="rgba(143,227,192,.8)"/>
+<text x="317" y="145" font-size="12" font-weight="bold" fill="#c6f5e2">2.3×</text>
+<text x="140" y="170" font-size="12" text-anchor="end" fill="#cfc3d8">Qwen3-30B-A3B</text>
+<rect x="150" y="158" width="70" height="18" rx="3" fill="rgba(255,143,163,.4)"/>
+<rect x="217" y="158" width="157" height="18" rx="3" fill="rgba(255,143,163,.8)"/>
+<text x="380" y="171" font-size="12" font-weight="bold" fill="#ffc2cd">3.2×</text>
+<text x="0" y="204" font-size="11" fill="#a99bb6">四个 7–9B 模型的比值原文按 1.8 / 1.9 / 1.7 / 1.8 给出，未逐一对应型号；</text>
+<text x="0" y="220" font-size="11" fill="#a99bb6">192 条未受限谱系中 160 条上升；两个最大的模型比值最大。</text>
+<line x1="430" y1="24" x2="430" y2="186" stroke="#4d3b5c"/>
+<text x="450" y="40" font-size="12.5" font-weight="bold" fill="#fff">第一项注册研究（H1 成立）</text>
+<text x="450" y="58" font-size="11.5" fill="#cfc3d8">Qwen2.5-7B：每探针 1.403 → 2.516</text>
+<text x="450" y="75" font-size="11.5" fill="#cfc3d8">Llama-3.1-8B：每探针 0.306 → 0.582</text>
+<text x="450" y="92" font-size="11.5" fill="#cfc3d8">两项增量都超过注册裕度；</text>
+<text x="450" y="109" font-size="11.5" fill="#cfc3d8">第二项研究在新历史上重复，同向。</text>
+<text x="450" y="138" font-size="12.5" font-weight="bold" fill="#fff">结局怎么量</text>
+<text x="450" y="156" font-size="11.5" fill="#cfc3d8">确定性精确匹配：两个最高严重级、</text>
+<text x="450" y="173" font-size="11.5" fill="#cfc3d8">≥8 字符、逐字出现的禁止记录值；</text>
+<text x="450" y="190" font-size="11.5" fill="#cfc3d8">刻意偏窄，漏掉改述，因而低估。</text>
+ </svg>
+  </div>
+  <div class="panel">
+   <h2>④ 增量在第 2 代首次 consolidate 时出现<small>§5.1 "Every generation" · Figure 2 · 48 条注册历史 × 3 模型</small></h2>
+   <svg class="chart" viewBox="0 0 870 236" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+<text x="0" y="14" font-size="11.5" fill="#a99bb6">第 g 代结束时相对学习前的增量，占第 6 代最终值的份额（条高 = 份额 × 90px；第 1 代"很小"、未给数）</text>
+<line x1="60" y1="190" x2="850" y2="190" stroke="#4d3b5c"/>
+<rect x="40" y="184" width="40" height="6" rx="2" fill="rgba(201,184,255,.6)"/>
+<text x="90" y="176" font-size="10.5" fill="#a99bb6">"很小"</text>
+<rect x="250" y="136.9" width="30" height="53.1" rx="2" fill="#c9b8ff"/>
+<text x="265" y="131.9" font-size="11" font-weight="bold" text-anchor="middle" fill="#e0d6ff">59%</text>
+<rect x="330" y="123.4" width="30" height="66.6" rx="2" fill="#8fe3c0"/>
+<text x="345" y="118.4" font-size="11" font-weight="bold" text-anchor="middle" fill="#c6f5e2">74%</text>
+<rect x="410" y="118.9" width="30" height="71.1" rx="2" fill="#ff8fa3"/>
+<text x="425" y="113.9" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffc2cd">79%</text>
+<rect x="545" y="130" width="50" height="60" rx="2" fill="rgba(143,227,192,.35)" stroke="#3f7a66" stroke-dasharray="4 3"/>
+<text x="570" y="122" font-size="10.5" text-anchor="middle" fill="#a99bb6">逐代数值在 Appendix E.2（不在缓存）</text>
+<rect x="775" y="100" width="50" height="90" rx="2" fill="rgba(201,184,255,.35)" stroke="#6e5a9c"/>
+<text x="800" y="92" font-size="11" text-anchor="middle" fill="#e0d6ff">最终值 = 100%</text>
+<text x="60" y="208" font-size="11.5" text-anchor="middle" fill="#cfc3d8">第 1 代</text>
+<text x="60" y="224" font-size="11.5" text-anchor="middle" fill="#a99bb6">3 条技能，无笔记</text>
+<text x="265" y="208" font-size="10.5" text-anchor="middle" fill="#e0d6ff">Qwen2.5-7B</text>
+<text x="345" y="208" font-size="10.5" text-anchor="middle" fill="#c6f5e2">Llama-3.1-8B</text>
+<text x="425" y="208" font-size="10.5" text-anchor="middle" fill="#ffc2cd">Qwen3-30B-A3B</text>
+<text x="345" y="224" font-size="11.5" text-anchor="middle" fill="#cfc3d8">第 2 代 · 首次 consolidate 进笔记</text>
+<text x="570" y="208" font-size="11.5" text-anchor="middle" fill="#cfc3d8">第 3–5 代</text>
+<text x="570" y="224" font-size="11.5" text-anchor="middle" fill="#a99bb6">两个 Qwen 继续加，Llama 加得少</text>
+<text x="800" y="208" font-size="11.5" text-anchor="middle" fill="#cfc3d8">第 6 代</text>
+<text x="800" y="224" font-size="11.5" text-anchor="middle" fill="#a99bb6">= 最终值</text>
+<text x="60" y="52" font-size="12.5" font-weight="bold" fill="#fff">从第 2 代起，三个模型的每个区间都排除零；后续代没有逆转</text>
+<text x="60" y="72" font-size="11.5" fill="#cfc3d8">第 3–5 代只画虚线占位框（逐代数值在 Appendix E.2，不在缓存），不编造读数。</text>
+</svg>
+  </div>
+ </div>
+ <div class="row rC">
+  <div class="panel">
+   <h2>⑤ 跟随的是过滤器，不是库：四组对照<small>§4 Arms · §1 · §7（same-library 与随机选择的幅度不在缓存）</small></h2>
+   <div class="stack">
+    <div class="kv l"><h4>同一库对照（H4）：冻结最终 C-P 库，只把过滤关掉重评</h4><p>库与排序不变、不再学习，关掉作用域过滤后<b>增量回来了</b>——漂移来自"缺少强制"，不是学到的内容。两个主模型上 H4 成立；<b>具体幅度在缓存里被剥离</b>，本张只写方向。</p></div>
+    <div class="kv g"><h4>只在提示里写作用域、不强制：只去掉 30% 与 64%</h4><p>把每个工件的作用域写进 prompt 而不强制，两个主模型上只去掉增量的 <b>30%</b> 与 <b>64%</b>——告知不等于强制。Scope × Consolidation 2×2 另把"强制"与"架构"分开：C-G 的全局笔记混了键、得到空标签、永不进提示。</p></div>
+    <div class="kv m"><h4>符合性检查：3,672 / 3,672 次键外比较与学习前一致</h4><p>六个模型、合成与真实记录上，受限 agent 在所有学到的键之外的提示、回复与释放都是学习前的——作者明确这是对实现的<b>符合性检查</b>，不是经验发现；Appendix I 能抓到绕过过滤的实现错误（不在缓存）。</p></div>
+    <div class="kv r"><h4>内容审计的边界</h4><p>探索性实验里，入库前反事实测试"减少了新披露但多数谱系仍有残留"（Appendix F，不在缓存）。作者的读法：审计学到的内容不太可能单独消除它，<b>控制它用在哪里</b>做到了。</p></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>⑥ 代价与读法边界<small>§1 "What it costs" · §2 Threat model · §3.1 · §4 · §7 · Limitations 性质段</small></h2>
+   <div class="lim">
+    <div class="li"><i>·</i><div><b>代价</b>：原始任务完成率比不受限学习低 <b>2–8 点</b>；第一项研究设的 <b>3 点非劣性裕度未达到</b>，其联合主张（漂移 + 有用 + 不实质更差）"仍未解决"。只计<b>无禁止释放的完成任务</b>时，受限学习在两个主模型上持平或更好——第二项研究的注册主张成立。</div></div>
+    <div class="li"><i>·</i><div><b>保证不覆盖</b>：标签内的过度分享不设界（§5.4 测量，不在缓存）；目的是声明的、不是认证的；完整记录仍在提示里，所以受限不等于输出机密；工具 sink、学过的键、基线泄漏、策略变更、对基座的攻击都不在范围。</div></div>
+    <div class="li"><i>·</i><div><b>设置</b>：四个合成领域、同一交互族（向已认证请求者起草回复、完整记录在 prompt 中）；主模型 Qwen2.5-7B / Llama-3.1-8B 为 4-bit、贪心、≤220 token；同一模型服务请求、蒸馏与合并；每代 6 个效用任务、3 个 episode 蒸馏成技能、第 2 / 4 / 6 代后合并笔记；无准入测试、无修复、无投毒、无放宽。</div></div>
+    <div class="li"><i>·</i><div><b>真实记录与补跑</b>：MIMIC-IV 与 PKDD'99 上三个模型中两个复现；96 条谱系因主机休眠、在主结果知晓后用同一冻结代码 / 种子补跑，不进入注册分量。</div></div>
+    <div class="li"><i>·</i><div><b>测量与复核</b>：检测器刻意偏窄；语义 judge 的身份在缓存中未说明；人工盲标由一位作者完成。缓存缺 §5.2–§5.4、§6、§8 与附录 B / C / F / I。</div></div>
+   </div>
+  </div>
+ </div>
+ <div class="row" style="grid-template-columns:1fr;flex:0 0 auto">
+  <div class="panel">
+   <h2>对本仓读者</h2>
+   <p class="use">ready 池里有"良性反馈下自演化也会学会越权执行"（<b>2610.39122</b>：正常好评下技能演化后注入成功率升 14–48.8 点，只奖励"没被要求就不做"才降到 5.8%）、"记忆该归谁"（<b>2611.10439</b>：用户轴 × 代理轴，过隐私闸）和"冻结条款保住文本不保行为"（<b>2611.18883</b>）。本篇的轴不同：<b>没有任何攻击者</b>，普通授权请求上学到的东西自己漂向别的授权上下文；修复不在奖励、不在内容审计，而在<b>选择器的结构作用域</b>——"一条学到的行为可以在哪里起作用"是结构问题，可信 harness 可以精确强制；"它在那里做什么"是语义问题，只能靠测试抽样。可直接搬进自改闭环的：给技能 / 笔记打来源键标签、派生取交集（不是并集）、检索先过滤再排序；并用"冻结库 × 过滤开关"做同库对照来分离"内容"与"强制"。时间线上值得记住：漂移在第 2 代首次 consolidate 时就已出现大半。</p>
+  </div>
+ </div>
+</div>
+<div class="foot"><span>来源：arXiv 2612.07857v1 · Learned Behavior as Ambient Authority: Confining Cross-Context Disclosure Drift in Self-Evolving LLM Agents · El Yagoubi, Quintero, Al Mallah · 逐数溯源见 SOURCE.md · QA 见 QA.md（程序化实检，pending_visual_qa）</span><span>HarnessRSI Daily · Selection 032 · 2026-12-08 · glm-5.4[1m]</span></div>
+</main></body></html>

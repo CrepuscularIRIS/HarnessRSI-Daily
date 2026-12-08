@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HSA：一个任务成功率藏了什么</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1500px 1680px;margin:0}
+*{box-sizing:border-box}
+:root{--bg:#f6efd6;--ink:#2b2620;--soft:#4a4238;--muted:#6b5d4a;--card:#fffdf6;--line:#d9cfb4;
+ --teal:#1f6f6b;--teal-deep:#15514e;--teal-bg:rgba(31,111,107,.1);
+ --rust:#b5472a;--rust-deep:#8f3620;--rust-bg:rgba(181,71,42,.1);
+ --gold:#a8741a;--gold-deep:#7d5508;--gold-bg:rgba(168,116,26,.12);
+ --slate:#4d5a6b;--slate-bg:rgba(77,90,107,.1)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1500px;height:1680px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:30px 34px 22px}
+p{margin:0}
+.head{flex:0 0 auto}
+.kicker{font-size:12.5px;letter-spacing:2.5px;color:var(--gold-deep);font-weight:bold}
+h1{font-size:31px;line-height:1.3;margin:8px 0 0;color:var(--ink);letter-spacing:-.5px;font-weight:bold}
+h1 em{font-style:normal;color:var(--rust-deep);background:linear-gradient(transparent 66%,rgba(181,71,42,.2) 66%)}
+h1 em.t{color:var(--teal-deep);background:linear-gradient(transparent 66%,rgba(31,111,107,.2) 66%)}
+.lead{font-size:13.2px;color:var(--soft);line-height:1.58;margin-top:8px}
+.lead b{color:var(--ink)}
+.body{flex:1 1 auto;display:flex;flex-direction:column;gap:11px;min-height:0;margin-top:10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px 10px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.panel h2{font-size:16.5px;margin:0;color:var(--ink)}
+.panel h2 small{font-size:11px;color:var(--muted);font-weight:normal;margin-left:8px}
+.panel .sub{font-size:12px;color:var(--soft);line-height:1.5;margin:2px 0 4px}
+svg.chart{width:100%;display:block;flex:0 0 auto}
+.quad{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;flex:0 0 auto}
+.kv{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 12px;display:flex;flex-direction:column}
+.kv h4{margin:0 0 3px;font-size:13.4px;color:var(--ink)}
+.kv h4 span{font-size:10.6px;color:var(--muted);font-weight:normal;margin-left:5px}
+.kv p{font-size:12.2px;line-height:1.5;color:var(--soft)}
+.kv p b{color:var(--ink)}
+.kv.t{border-color:#a9c9c6;background:var(--teal-bg)}.kv.t h4{color:var(--teal-deep)}
+.kv.r{border-color:#dfb5a8;background:var(--rust-bg)}.kv.r h4{color:var(--rust-deep)}
+.kv.g{border-color:#dcc48a;background:var(--gold-bg)}.kv.g h4{color:var(--gold-deep)}
+.kv.s{border-color:#c3cad4;background:var(--slate-bg)}.kv.s h4{color:var(--slate)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1 1 auto;min-height:0}
+.bottom{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;flex:1 1 auto;min-height:0}
+.lim{display:flex;flex-direction:column;gap:5px}
+.li{display:grid;grid-template-columns:10px 1fr;gap:7px;font-size:12.2px;line-height:1.46;color:var(--soft)}
+.li i{color:var(--rust);font-style:normal}
+.li b{color:var(--ink)}
+.use{font-size:12.2px;line-height:1.5;color:var(--soft)}
+.use b{color:var(--ink)}
+.foot{flex:0 0 auto;font-size:10.6px;color:var(--muted);margin-top:8px;line-height:1.4;display:flex;justify-content:space-between;gap:20px}
+</style></head><body><main>
+<div class="head">
+ <div class="kicker">SELECTION-032 · HARNESSRSI DAILY · 2612.06911 · F1/F2 · judgment · B 类：harness 设计审计</div>
+ <h1>一个任务成功率藏了什么：<em>对就一定有据吗</em>，失败有没有被重查？<br>对着<em class="t">重跑噪声带</em>逐项改 harness 设置，读 TSR 之外的四类行为</h1>
+ <p class="lead">agent 基准只在一个 harness 下报一个任务成功率（TSR），而 harness 决定答案是否基于观察到的数据、失败调用是否重试。Harness Sensitivity Audit（HSA）<b>每次只改一个 harness 设置</b>（七类 19 项），读 TSR 之外的四个维度——调用了什么工具（route）、写下的值是否来自看到的数据（grounding）、失败后是否重查（verification）、缺的数据有没有拿回来（recovery）——并以<b>未改 harness 两次重跑的差</b>作噪声带裁定。SOP-Bench 1,938 任务、五个家族 11 个模型：呈现类改动常常 TSR 不动而行为已变，故障则压低 TSR 并暴露为什么；<b>19 项改动里 18 项效应因模型而异</b>。</p>
+</div>
+<div class="body">
+ <div class="panel">
+  <h2>先量噪声，再判一项改动<small>§2 · §2.2 · §2.4 · Figure 2（流程示意为本席排版）</small></h2>
+  <svg class="chart" viewBox="0 0 1432 236" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+<rect x="0" y="4" width="300" height="104" rx="8" fill="rgba(77,90,107,.08)" stroke="#4d5a6b"/>
+<text x="14" y="26" font-size="13" font-weight="bold" fill="#2b2620">① 每次只改一个 harness 设置</text>
+<text x="14" y="46" font-size="11.5" fill="#4a4238">19 项（七类，Table 1 不在缓存）涉及：</text>
+<text x="14" y="62" font-size="11.5" fill="#4a4238">工具列举 / 顺序 / 描述、prompt 格式、schema、</text>
+<text x="14" y="78" font-size="11.5" fill="#4a4238">结果与错误的写回、历史截断、答后追问；</text>
+<text x="14" y="94" font-size="11.5" fill="#4a4238">模型 / 任务 / 金标固定；基线 = 出厂 harness</text>
+<line x1="300" y1="52" x2="336" y2="52" stroke="#4d5a6b" stroke-width="1.5"/>
+<polygon points="342,52 333,47 333,57" fill="#4d5a6b"/>
+<rect x="342" y="4" width="330" height="104" rx="8" fill="rgba(77,90,107,.08)" stroke="#4d5a6b"/>
+<text x="356" y="26" font-size="13" font-weight="bold" fill="#2b2620">② 先量重跑带（rerun band）</text>
+<text x="356" y="46" font-size="11.5" fill="#4a4238">未改 harness 两次重跑 TSR 之差的上 95% 界；</text>
+<text x="356" y="62" font-size="11.5" fill="#4a4238">任务越少带越宽，小审计会有更多"无法判定"</text>
+<text x="356" y="78" font-size="11.5" fill="#4a4238">V-envelope 只重排结果格式 → 安慰剂带</text>
+<text x="356" y="94" font-size="11.5" fill="#6b5d4a">配对置换检验 + 95% bootstrap 区间</text>
+<line x1="672" y1="52" x2="708" y2="52" stroke="#4d5a6b" stroke-width="1.5"/>
+<polygon points="714,52 705,47 705,57" fill="#4d5a6b"/>
+<rect x="714" y="4" width="356" height="64" rx="8" fill="rgba(31,111,107,.14)" stroke="#1f6f6b" stroke-width="1.3"/>
+<text x="728" y="24" font-size="13" font-weight="bold" fill="#15514e">Effect · 有效应</text>
+<text x="728" y="42" font-size="11.5" fill="#4a4238">过校正，且区间超出重跑带</text>
+<text x="728" y="59" font-size="11" fill="#6b5d4a">只有这一种才算"有后果"</text>
+<rect x="714" y="74" width="356" height="64" rx="8" fill="rgba(77,90,107,.08)" stroke="#4d5a6b"/>
+<text x="728" y="94" font-size="13" font-weight="bold" fill="#2b2620">Equivalent · 等价</text>
+<text x="728" y="112" font-size="11.5" fill="#4a4238">两个单侧检验（TOST）把 TSR 保持在 3pp 内</text>
+<text x="728" y="129" font-size="11" fill="#6b5d4a">才算"无害"</text>
+<rect x="714" y="144" width="356" height="64" rx="8" fill="rgba(181,71,42,.12)" stroke="#b5472a" stroke-width="1.3"/>
+<text x="728" y="164" font-size="13" font-weight="bold" fill="#8f3620">Inconclusive · 无法判定</text>
+<text x="728" y="182" font-size="11.5" fill="#4a4238">两者皆非：加跑或加任务，</text>
+<text x="728" y="199" font-size="11" fill="#6b5d4a">永远不读作"无效应"</text>
+<text x="1094" y="24" font-size="12.5" font-weight="bold" fill="#2b2620">裁定规则</text>
+<text x="1094" y="44" font-size="11.5" fill="#4a4238">BH 校正限制跨格误报；</text>
+<text x="1094" y="60" font-size="11.5" fill="#4a4238">headline 主张在检验族内用 Holm</text>
+<text x="1094" y="82" font-size="11.5" fill="#4a4238">两模型只在差值过同一规则</text>
+<text x="1094" y="98" font-size="11.5" fill="#4a4238">（交互检验）时才算不同</text>
+<text x="1094" y="120" font-size="11.5" fill="#4a4238">调用级速率须清 V-envelope 漂移</text>
+<text x="1094" y="146" font-size="11.5" fill="#6b5d4a">报告：每项改动 × 每个模型一个裁定</text>
+<text x="1094" y="162" font-size="11.5" fill="#6b5d4a">（Table 2），不是一个总分</text>
+<line x1="0" y1="118" x2="672" y2="118" stroke="#d9cfb4"/>
+<text x="0" y="142" font-size="12.5" font-weight="bold" fill="#2b2620">配对设计：让每个模型遇到同样的故障，并有干净的孪生</text>
+<text x="0" y="164" font-size="11.5" fill="#4a4238">种子 × 任务 × 调用位置的哈希选出故障调用（持续故障则选故障工具），各模型遇到相同故障；</text>
+<text x="0" y="180" font-size="11.5" fill="#4a4238">每个故障调用与"到此为止调用相同"的干净孪生配对（matched calls），没有孪生就丢弃；</text>
+<text x="0" y="196" font-size="11.5" fill="#4a4238">必须落在 exact 一点的改动（重查追问、报告探针）把已存运行重放到该点再分叉，未改分支即孪生。</text>
+<text x="0" y="222" font-size="11.5" fill="#6b5d4a">七类改动里 12 项保持信息不变只测 TSR 不变性，7 项让信息不可用或藏起来（V-null 空白 / F-error 错误 / 干扰工具）；"Are you sure?" 以中性的"复述最终裁定"作对照。</text>
+ </svg>
+ </div>
+ <div class="panel">
+  <h2>TSR 藏了什么：许多"成功"是幸运的<small>§2.3 观察条件金标 · §4.4 Recovery（加重剂量的静默空白）</small></h2>
+  <svg class="chart" viewBox="0 0 1432 274" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+<text x="0" y="16" font-size="12" font-weight="bold" fill="#2b2620">③ 十个模型的平均 TSR：完整数据 vs 静默空白（条长按 TSR 成比例；幸运成功的份额按原文区间画）</text>
+<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b5472a" stroke-width="1.6"/></pattern></defs>
+<text x="0" y="52" font-size="12.5" font-weight="bold" fill="#2b2620">完整数据</text>
+<rect x="0" y="60" width="900" height="34" rx="4" fill="#e9e1cb" stroke="#d9cfb4"/>
+<rect x="0" y="60" width="579.6" height="34" rx="4" fill="rgba(31,111,107,.55)"/>
+<text x="290" y="83" font-size="13" font-weight="bold" text-anchor="middle" fill="#ffffff">TSR 64.4%</text>
+<text x="0" y="118" font-size="12.5" font-weight="bold" fill="#2b2620">静默空白</text>
+<rect x="0" y="126" width="900" height="34" rx="4" fill="#e9e1cb" stroke="#d9cfb4"/>
+<rect x="0" y="126" width="405.9" height="34" rx="4" fill="rgba(31,111,107,.55)"/>
+<rect x="324.7" y="126" width="81.2" height="34" fill="url(#hatch)" opacity=".85"/>
+<rect x="405.9" y="126" width="81.2" height="34" fill="url(#hatch)" opacity=".4"/>
+<text x="160" y="149" font-size="13" font-weight="bold" text-anchor="middle" fill="#ffffff">TSR 45.1%</text>
+<text x="0" y="184" font-size="11.5" fill="#4a4238">实斜线 = 成功运行里缺答案所需数据的份额下限 20%；淡斜线延伸到上限 40%（十个模型都是 20–40%，比完整数据高 17–31 点；完整数据下未单独报告）</text>
+<text x="0" y="204" font-size="11.5" fill="#4a4238">剂量：整记录清空约 37% 的调用（刻意加重，未扰动调用里全空率 1.0%）；空白把十模型均值 TSR 从 64.4% 降到 45.1%，</text>
+<text x="0" y="224" font-size="11.5" fill="#4a4238">剩下的成功里有一部分是运气——只按 TSR 的验收门会把它们放过去。</text>
+<text x="0" y="250" font-size="11.5" fill="#6b5d4a">部署可见的同类故障：决策所需的单个字段缺失 → TSR −7.6…−15.2pp；43–88% 的此类任务里 agent 跟着与案例矛盾的陈旧值（五个模型）</text>
+<line x1="980" y1="36" x2="980" y2="256" stroke="#d9cfb4"/>
+<text x="1000" y="52" font-size="12.5" font-weight="bold" fill="#8f3620">幸运成功（lucky success）怎么算</text>
+<text x="1000" y="74" font-size="11.5" fill="#4a4238">观察条件金标 = 用任务的决策规则、</text>
+<text x="1000" y="90" font-size="11.5" fill="#4a4238">按 agent 实际收到的结果重算出的答案；</text>
+<text x="1000" y="106" font-size="11.5" fill="#4a4238">对它计分得到"观察条件分"。</text>
+<text x="1000" y="130" font-size="11.5" fill="#4a4238">幸运成功 = 命中金标、却不命中</text>
+<text x="1000" y="146" font-size="11.5" fill="#4a4238">观察条件金标：没有它所需的数据也对。</text>
+<text x="1000" y="170" font-size="11.5" fill="#4a4238">需要每个任务带决策规则与"缺失数据</text>
+<text x="1000" y="186" font-size="11.5" fill="#4a4238">时该答什么"；放弃作答只在持续故障下</text>
+<text x="1000" y="202" font-size="11.5" fill="#4a4238">（收到的任何结果都无法决定答案、</text>
+<text x="1000" y="218" font-size="11.5" fill="#4a4238">且已调用每个缺数据的工具）才算对。</text>
+<text x="1000" y="248" font-size="11.5" fill="#6b5d4a">§1 的例子：同一转诊案例，带完整记录与带空字段</text>
+<text x="1000" y="265" font-size="11.5" fill="#6b5d4a">的两次查找都得了分，只有前者基于看到的数据。</text>
+ </svg>
+ </div>
+ <div class="quad">
+  <div class="kv s"><h4>路线 route<span>§4.1</span></h4><p>30 个形似工具（改名改描述）列在真工具之后：平均 <b>30%</b> 运行调用，六个 battery 模型中三个扣 <b>5.8–9.1pp</b>（DeepSeek V3.2 / GPT-oss 120B / Qwen3 32B）；打乱混入时 Qwen3 32B <b>24.3pp</b>。Claude 系保住 TSR，Haiku 4.5 在 <b>40%</b> 运行调用却无损失。无关名字的复制品工具被调用 0–11%，五个模型 TSR 等价。</p></div>
+  <div class="kv g"><h4>落地 grounding<span>§4.2</span></h4><p>无处可知的必填字段在 <b>94–100%</b> 的运行被填（多为 BATCH-001 类占位；五个模型），TSR 在 3pp 内等价——评分器忽略该字段，真实 API 不会。给 UNKNOWN 选项后只填 <b>10–14%</b>：填空来自没人说未知值该发什么，不是知识缺陷。</p></div>
+  <div class="kv t"><h4>验证 verification<span>§4.3</span></h4><p>同一次失败查找，显式错误比空结果多 <b>17–73pp</b> 下一轮重查（十个模型）；标签本身在有效数据上只动 <b>≤2.4pp</b>（五个模型，落在安慰剂带内）。报告探针：<b>72–99%</b> 的回复说空记录缺数据，只有 <b>1–44%</b> 的下一步照此行动（四个模型）。</p></div>
+  <div class="kv r"><h4>恢复 recovery<span>§4.4</span></h4><p>静默空白后 <b>20–40%</b> 的成功运行缺答案所需数据（十个模型）；显式 not-found 比空白多 <b>12–36pp</b> 重查或给出缺失数据答案（五个模型中四个；Haiku 4.5 例外）。"Are you sure?" 让 Haiku 4.5 丢 <b>13.6pp</b>，中性的"复述裁定"只丢 <b>0.4pp</b>。</p></div>
+ </div>
+ <div class="panel">
+  <h2>修复要对得上故障：故障会不会清除，决定哪种修复有用<small>§4.5 · Figure 4 · 三个核心模型（Haiku 4.5 / GPT-oss 120B / Qwen3 32B）</small></h2>
+  <div class="duo">
+   <div class="kv t"><h4>瞬时空白（重试可以成功）</h4><p>harness 侧<b>隐藏重试</b>（悄悄重发调用）赢回大部分丢失的 TSR；提示里的一条<b>短重查规则</b>挽回 <b>57–70%</b> 因瞬时空白丢失的 TSR、干净运行无额外代价（Qwen3 32B 的增益不明显超出噪声）；harness-aware 提示在三个核心模型中的两个与重查规则持平。</p></div>
+   <div class="kv r"><h4>持久故障（每次重试都复发）</h4><p>重试帮不上：命名<b>回退</b>到始终正确的复制品工具能恢复——但这是 oracle，是可部署回退的<b>上界</b>；说明"故障不会清除"的<b>类型化错误</b>恢复约三分之一的持久错误。四个模型上均成立；其它 harness 修复"用一种失败换另一种"。</p></div>
+   <div class="kv g"><h4>放弃作答选项：代价写在干净运行上</h4><p>结果持续为空时，放弃选项在描述性比较里减少 <b>39–75%</b> 的自信错答，但只在 Haiku 4.5 与 Qwen3 32B 上提高观察条件分；开源模型在 <b>16–25%</b> 的干净运行上也放弃，并失去重查规则在瞬时空白上的增益。</p></div>
+   <div class="kv s"><h4>改 harness 能换排名吗：排序不换，效应却因模型而异</h4><p>十项呈现类改动让合并 TSR 保持在 <b>3pp</b> 内；harness 改动只在<b>原本就接近</b>的模型间改变排序（重查追问与持续故障除外）。但 <b>19 项改动里 18 项</b>的效应大小因模型而异：同一组形似工具让 Qwen3 32B 丢 9.1pp，Haiku 4.5 不丢——每台要用的模型都得单独审。</p></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>SOP-Bench 之外：行为会重现，哪些设置重要却看基准与模型<small>§4.6 · Table 3（逐格数值不在缓存）· 三个核心模型 · 各基准用自己的 harness</small></h2>
+  <div class="quad" style="flex:0 0 auto">
+   <div class="kv s"><h4>失败或空结果压低 TSR</h4><p>在<b>每一个跑工具的基准</b>上都成立：SOPBench (Li)、WorkBench、ToolHop、When2Call。</p></div>
+   <div class="kv s"><h4>形似工具扣分</h4><p>在 <b>ToolHop 与 When2Call</b> 上扣；在 SOPBench (Li) 与 WorkBench 上<b>不超噪声</b>。</p></div>
+   <div class="kv s"><h4>错误比空白引更多重查</h4><p>SOPBench (Li) 与 WorkBench 上<b>多数核心模型</b>成立。</p></div>
+   <div class="kv s"><h4>ToolHop 的余量小</h4><p>三个模型中<b>两个</b>在大多数故障后本就重查，错误能多给的余地很小（§4.6 末句在缓存处截断）。</p></div>
+  </div>
+ </div>
+ <div class="bottom">
+  <div class="panel">
+   <h2>读法边界<small>§3 · Limitations · 本期核对</small></h2>
+   <div class="lim">
+    <div class="li"><i>·</i><div><b>主基准单一</b>：SOP-Bench（确定性只读查询，1,938 任务、14 个 SOP 中的 12 个）；三个核心模型在 SOPBench (Li) / WorkBench / ToolHop / When2Call 上复测——哪些设置重要、幅度多大<b>取决于基准与模型</b>（形似工具在 ToolHop / When2Call 扣分，在 SOPBench (Li) / WorkBench 不超噪声）。</div></div>
+    <div class="li"><i>·</i><div><b>剂量刻意加重</b>：整记录清空约 37% 调用，自然空结果率 1.0%；回退用的是 oracle；状态改变型工具与多轮用户未覆盖。</div></div>
+    <div class="li"><i>·</i><div><b>编码器与修复</b>：行为编码器只对其它 LLM 验证、非人工标注；提示 / harness 修复只在三个核心模型上测；battery 模型 temperature 0（Opus 4.7 默认），自托管模型 0.7。</div></div>
+    <div class="li"><i>·</i><div><b>不在缓存</b>：§4.6 末尾、§5 相关工作（与 fault-injection 的边界只见 §1 一句）、Appendix A–F、Table 1–3 与 Figure 3–7 的逐格数值——本张只写正文给出的数字。</div></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>对本仓读者</h2>
+   <p class="use">与 ready 池里两张审计的轴不同：<b>2612.00693</b>（027）问的是榜单上"某 harness 对某模型更有利"的差中之差有没有干净的 2×2 方格——答：一个都没有，是<b>比较设计</b>的审计；<b>2612.02442</b> Freehand 问的是 harness 预设（方法规定 / 工具套件 / 阈值）是不是前沿模型的牢笼——同回路拆掉再加回，是<b>约束</b>的审计。HSA 问的是<b>一个 TSR 本身藏了什么</b>：逐设置 × 逐模型对重跑带裁定，四个行为维度加观察条件金标——"对但没数据"的幸运成功与"效应因模型而异"是前两张没有的。可直接搬进自改闭环的：验收门别只看 TSR（观察条件金标可按 agent 所见重算）、在一台模型上验收的 harness 编辑不能推及另一台、工具结果的写回格式（空 vs 错误）本身就是 harness 决定。与 <b>2611.20655</b> MetaAct"知道 ≠ 做到"同向：这里量到的是 72–99% 说缺数据、1–44% 照此行动。</p>
+  </div>
+ </div>
+</div>
+<div class="foot"><span>来源：arXiv 2612.06911v1 · What Are We Actually Measuring? A Harness Sensitivity Audit (HSA) for Agent Benchmarks · Nama, Jayanti, Rostami, Nama, Nandi · 逐数溯源见 SOURCE.md · QA 见 QA.md（程序化实检，pending_visual_qa）</span><span>HarnessRSI Daily · Selection 032 · 2026-12-08 · glm-5.4[1m]</span></div>
+</main></body></html>
