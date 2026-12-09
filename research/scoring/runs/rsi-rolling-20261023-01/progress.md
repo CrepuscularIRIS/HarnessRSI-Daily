@@ -378,3 +378,10 @@
 - L2 inc-l2-44 (6): 1 P3/confirmed/to_l3 (08318 初始技能 vs 优化器编辑受控隔离); 10884/08379 P3/pending_material/to_l2; 08766 Social Harness P3/partial/pending_experiment; 11310 P2 park; 09903 HER-Bench 抽查维持 P1 vertical_port
 - 抽查 seed 20261208 → 08539、09903（park 池按 seed 抽）均维持
 - Day shift selection-032 (ecb5e9d): 06756 CoEvo-RSI / 06911 HSA / 07857 Ambient Authority 发布 (ready 89→92)
+
+## 2026-12-09 patrol + day shift (glm-5.4[1m])
+- Digest a79e2b8 (+12 candidates, 2 updates): ingest 12 → corpus 1992→2004 (queue/2026-12-09-1344); L1 inc-l1-33 12/12 (9 to_l2, 1 park 13014 vertical_port, 2 OOS: 12838 RSI-Exam 审计对象非 harness 改动, 12383 跨仓已在 CUA)
+- L2 inc-l2-45 (5): 1 P3/confirmed/to_l3 (12902 RVD Verification Plateau 诊断——LoRA 验证器属权重训练不在范围, 收录依据=诊断+冻结池重放, Q3 judgment); 11856 Ring 0 / 12732 P3/pending_experiment/park (无等预算无门控对照 / 消融单次运行); 12383 Forth-and-Back P3→P2 (与 CUA 仓同判: 留存无门控、归因边际 +3.7/+1.4pp); 13341 P3→P2 (H30 已记录机制的生产路由库实例)
+- L2 inc-l2-46 (4): 1 P3/confirmed/to_l3 (11786 根重置 vs 谱系: 继承 prompt 文本与跨轮反馈分离, 报告集在改进环外); 12330 P3/pending_material/to_l2 (门控预注册消融小节未缓存); 13587 P3/pending_experiment/park (LLM 成对判定接近随机 37.6–49.7%); 12448 Kinex P3→P1/vertical_port/park (Code-as-Skill 既有机制; Emb 仓同篇 L1 判 P3, 归属待 L2 后对齐)
+- 抽查 floor(10%×9)=0，park 池 1 (13014) 欠账 1 滚存
+- Day shift selection-033: 小池编辑 (当日池 2 <3, lead 授权)
