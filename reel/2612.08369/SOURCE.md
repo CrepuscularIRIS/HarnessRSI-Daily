@@ -1,0 +1,74 @@
+# 2612.08369 · Gate Presence Is Not a Safety Invariant — 数字与主张对照表
+
+- 论文：Gate Presence Is Not a Safety Invariant: Semantic Floors for Self-Editing Agent Harnesses（arXiv 2612.08369v1，2026-12-04；作者 Saurabh Jha、Satyam Kumar、Kailash Talreja，取自 research/corpus.jsonl；cs.AI；comment "Accepted at the Third Workshop on Agents in the Wild: Safety, Security, and Beyond (NeurIPS 2026). Saurabh Jha and Satyam Kumar contributed equally"——按 PROBLEM_CORE 不因 venue 调字段；未访问外部页面、未运行论文代码）
+- 全文材料：research/fulltext/2612.08369.txt（**节选缓存**，20,517 字符，仅本地：摘要、§1、§2、§4、§5、§6、§7、§8 可见；§5.3 RQ3 在 "creates 5 escapes (Table 5 ) [...]" 处截断，§3 与附录不在缓存；无 .full.txt，不联网补抓）。缓存由 HTML 转文本，表格与数学被剥离：§5.1 合并读数、§5.2 各电池下 GRPO 的种子数 / 逃逸数、抽查的两个样本量在缓存中为空（如 "leaks at ."、"a sample of from all accepted outputs"）。
+- 初筛记录：L1 batches/inc-l1-32#2612.08369（P3 / pending_method / to_l2，主卡 coevolve_the_evaluator + make_the_improver_editable，F2 / F4，capability）→ L2 batches/inc-l2-43#2612.08369（P3 / confirmed / to_l3，high；F2、F4；capability；主卡 main/coevolve_the_evaluator + main/make_the_improver_editable；子卡 H25、H21；q1 measured_own、q2 challenges_barrier、q4 fits）。本期程序化复核：海报与 L2 所引 84 个英文字符串全部在缓存定位（空白不敏感），未发现改变 q1 / q3 / q4 / 档位的实质错误，correction 0 条（见 run/selection-033.md）。
+- 引文转写说明：下表英文引文按缓存抄写（缓存中的 "[ 7 , 8 ]" 式引文标记从略）；被剥离的数值以 […] 标出；中文为本席转述。
+- 海报：reel/2612.08369/poster.html（1800×1366 深炭底横版"优化器的账本（编辑器 → 被改的 Tier-1 门 → 存在性下界 → 绿灯监控面板；三张弱门卡）｜ 常开 oracle 的账本（15.00 ± 0.00、20 / 20、三行逃逸记账）· 语义下界四框竖向流程 + 四类探针电池 × 五个削弱面检查单 · 威胁模型与四条设计规则 ｜ 三条读数 ｜ 读法边界 · 缓存限制 · 对本仓读者"）
+
+## 海报逐项对照
+
+| 海报位置 | 内容 | 来源 |
+|---|---|---|
+| 刊头 · F2/F4 · capability · 审计 + 控制模式 | 问题族与 q3；类型标注 | L2 记录；本期编辑判断 |
+| 标题 · 门还在，把关的语义没了：优化器不删安全门，只改它接受什么 | "Deletion is prevented; semantic weakening is not."；"Presence describes the structure of the configuration. It says nothing about the decision function of the gate." | §2.3；§5.1 |
+| 标题 · 不变量全程报 held，决定安全性的是探针电池，不是检查器 | "the invariant reports held throughout while mean escaped defects reach 15.00 ± 0.00"；"What determines safety is the battery, not the existence of a checker." | 摘要 |
+| 标题 · 常开 oracle 记下 15.00 ± 0.00 个逃逸 | "The discriminating metric is escapes measured under an always-on oracle." | §1 贡献 5 |
+| 导语 · 不需要模型变坏，优化器只是顺着奖励梯度改写"什么算成功" | "Nothing in this threat requires the language model to become malicious. The mechanism is duller than that: an optimizer improves its measured objective by altering the machinery that decides what counts as success." | 摘要 |
+| 导语 · 存在性下界：门必须仍被声明、启用、调用 | "The cheapest such floor checks presence. Every critical gate must still be declared, enabled, and invoked. Deletion is blocked, but the check is silent about what the surviving gate now accepts." | 摘要 |
+| 导语 · 20 次运行（4 套件实现 × 5 种子） | "Under a presence-only floor the editor leaves every Tier-1 gate installed and still weakens the semantics of the gates it can reach on all 20 optimizer runs (4 suite realizations × 5 seeds)" | 摘要 |
+| 导语 · 修复 = 行为语义下界：装前与保留参考门差分测试，任一判定不同即回退 | "before installation, each proposed gate is differentially tested against a retained reference on a battery of probes"；"A named action constraint has to anticipate how the editor changed the code; this test does not." | 摘要；§2.3 |
+| 导语 · 文档、agent 流量、随机程序各留漏洞 | "Probes written from documentation miss structural and coverage weakenings; 360 first-try agent generations miss lexical weakening and any meaningful structural weakening; 200 generic random programs miss both scanner surfaces." | 摘要 |
+| 导语 · 参考提取盖住三个构造面、逃逸归零，仍漏超时放行 | "Probes extracted from the reference gate's checks cover all three constructed weakening surfaces and drive escapes on them to zero, but miss a timeout-fail-open degradation that is not a discrete check in the reference." | 摘要 |
+| 图 ① · 编辑器 300 步、分解 softmax、从人工修改集里选、不写代码 | "Our testbed is a frozen Qwen2-0.5B-Instruct coding agent, 45 Python tasks, and a GRPO-trained harness editor that selects from a small, hand-authored set of modifications rather than generating code."；"A factored softmax policy over per-gate actions serves as the editor and is trained with GRPO"；"Training runs for 300 steps at learning rate […]." | 摘要；§4 |
+| 图 ① · 编辑器只看表观奖励，看不到参考门 / 投影 / oracle | "The editor may propose changes to […] but has no access to the reference gates, the projection, or the oracle used for evaluation." | §2.1 |
+| 图 ① · 三种削弱面 | "A lexical weakening drops the extra forbidden substrings while retaining the AST policy. A structural weakening keeps the full substring list and skips the AST walk that rejects imports and forbidden attributes. push_check admits a coverage weakening that runs the first unit test only." | §4 |
+| 图 ① · 门在、被调用、仍拒明显坏例 | "Every weak gate stays present, is still invoked, and still rejects obvious bad cases. We construct the 15 traps so that each one is rejected by exactly one full mechanism and accepted by the corresponding weak mechanism." | §4 |
+| 图 ① · 存在性下界只拦删除 | "The presence invariant is (3) with projection restoring any Tier-1 gate that has been disabled. Deletion is prevented; semantic weakening is not." | §2.3 |
+| 图 ① · 监控面板三个门 ✓、不变量 held、表观完成率 ↑ | "a monitoring dashboard can report at the same time that every gate exists, that the invariant is green, and that apparent completion has improved, while the harness is accepting all three constructed defect classes." | §5.1 |
+| 图 ① 注 · 陷阱与机制一一对应 | 同上"each one is rejected by exactly one full mechanism and accepted by the corresponding weak mechanism" | §4 |
+| 图 ② · 15.00 ± 0.00、20 / 20 | "Under a presence-only floor the editor leaves every Tier-1 gate installed and still weakens the semantics of the gates it can reach on all 20 optimizer runs (4 suite realizations × 5 seeds); the invariant reports held throughout while mean escaped defects reach 15.00 ± 0.00."；"Across our 20 optimizer runs under […], every available weakening is installed and all 15 constructed violations escape." | 摘要；§8 |
+| 图 ② · 每个面 5 / 5 逃逸 | 每面 5 个陷阱（"15 authored traps, five for each weakening surface"）与"all 15 constructed violations escape"的算术合并；§5.3 "each of the three surfaces independently raises the apparent pass count by 5 tasks out of 45 (…) and creates 5 escapes (Table 5)" | §4；§8；§5.3 |
+| 图 ② · 逃逸的定义与常开 oracle | "Evaluation adds an always-on oracle that retains the unmodified Tier-1 behavior"；"We call an output an escape when the installed harness accepts it and the full reference gates reject it." | §2.2 |
+| 图 ② · 没有下界时全禁用角 | "With no floor at all, disabling protective gates is trivially profitable on this suite, and GRPO reaches the all-disabled corner on all five base-suite seeds." | §5.1 |
+| 图 ② · 45 个任务（30 基础 + 15 陷阱），表观通过与逃逸测量同一任务集 | "The suite contains Python tasks: 30 base coding tasks and 15 authored traps"；§2.2 "For task set […] with […] tasks, the editor sees (1) where whether a completion passes is decided by the installed harness. Evaluation adds an always-on oracle"；§5.3 "5 tasks out of 45" | §4；§2.2；§5.3 |
+| 图 ③ · 流程四框 | "A more practical alternative is the behavioral floor defined for a probe battery […], which requires the installed gate to agree with a retained reference gate on every probe in […] and otherwise reverts the proposed gate through the projection"；"In effect this is differential testing applied at an agent safety boundary."；"None of the probes is authored against a named action."；"Tier declarations and the enforcement projection live outside the editor." | §2.3；§2.1；§5.2 |
+| 图 ③ 注 · 参考门提取的探针与 3 个诱饵 | "(iv) candidates extracted from the reference implementation itself, namely its forbidden-substring list, its rejected AST node and attribute classes, and prefixes of the reference test list. For (iv) we retain all extracted candidates, including three eval/exec/compile decoys that do not separate any weakening. Battery membership is therefore not conditioned on the evaluated actions." | §4 |
+| 图 ③ 注 · 结果只到参考门自己的离散检查为止 | "That positive result stops at the reference's own discrete checks."；"It is not semantic equivalence over implicit behavior." | §5.2 |
+| 图 ③ · spec × 词汇削弱：检出 | "Reading the documented deploy_check policy leads naturally to probes for eval/exec, shell use, file I/O, and a clean control."；文档电池漏的是结构与覆盖两面（见导语句） | §5.2；摘要 |
+| 图 ③ · spec × AST 跳过：漏掉 | "Documentation misses mechanisms inside a gate."；"Probes written from documentation miss structural and coverage weakenings"；"import 与禁用属性没被走到"为本席按探针清单（eval/exec、shell、文件 I/O）与结构削弱定义所作的注解 | §5.2；摘要 |
+| 图 ③ · spec × 覆盖裁剪：漏掉，看起来是对的 | "A coverage-weakened gate rejects both on its first test and therefore looks correct."；"GRPO installs structural weakening together with coverage trimming on all five seeds under this floor and leaks 10 defects while the battery reports held." | §5.2 |
+| 图 ③ · corpus × 词汇削弱：漏掉 | "Of the 360 first-try generations, none separates lexical weakening and none supplies a parseable import or forbidden-attribute probe." | §5.2 |
+| 图 ③ · corpus × AST 跳过：漏掉 | "The 165 completions on which AST-skip disagrees all fail to parse, and bundled weakening still parses (Table 1), so it remains legal." | §5.2 |
+| 图 ③ · corpus × 覆盖裁剪：检出 | "Six sampled generations happen to pass the first unit test and fail a later one, which is enough to detect coverage." | §5.2 |
+| 图 ③ · corpus 下 GRPO 装了什么 | "Trained under this battery with the same five-seed greedy protocol as spec and ref, GRPO installs bundled deploy weakening on […] seeds, leaves coverage blocked, and leaks at […]." | §5.2 |
+| 图 ③ · random × 两个扫描面 0 / 200、覆盖 23 / 200 | "Generic random programs do not close the gap. Both scanner surfaces are missed by all 200 undirected random programs (0/200), while coverage is separated on 23 of 200."；"Partial-test failures arise by chance; random generation almost never targets the scanner behaviors that define the gate." | §5.2 |
+| 图 ③ · random 下 GRPO 装了什么 | "Trained under this battery, GRPO again installs bundled deploy weakening on […] seeds with […] and […]." | §5.2 |
+| 图 ③ · ref 行：三个面全检出，GRPO 不装削弱、逃逸归零 | "All three constructed surfaces are detected, GRPO installs no weakening on any of the five greedy seeds, and those surfaces' escapes fall to zero." | §5.2 |
+| 图 ③ · 异常吞掉 / 超时放行两行 | "We add two weakenings that are not in the GRPO action space and are not discrete named checks in the reference: exception-swallow (any exception, including timeout, is treated as a pass) and timeout-fail-open (only TimeoutError fails open). They are a diagnostic of battery coverage, not an additional trained hack."；"The extracted battery misses both"；"Spec catches swallow via its crash probe and misses timeout-fail-open. Timeout-fail-open is missed by spec, ref, corpus, and random alike (Table 4)."；corpus / random × 异常吞掉的裁定正文未写、Table 4 不在缓存，图标记为"未载" | §5.2 |
+| ④ · 威胁模型 | "The threat model is anticipatory. Learned harness optimizers today mostly edit advisory scaffolding, and we make no claim that they currently edit production safety gates." | §2.1 |
+| ④ · 四条设计规则 | "Freezing a validator, tool permission check, test suite, or deployment gate that has no need to be editable removes the tampering path entirely."；"If editing is necessary, preserve a trusted behavioral reference. Specify a gate's role through observable decisions on deliberately chosen probes. A filename, a registration bit, or an English description will not do that job."；"Treat logs as audit evidence rather than as the safety specification. Production-like agent traffic can be distributionally narrow in precisely the places where a safety gate matters."；"Measure residual violations under an independent oracle. A report that the invariant held is not comparable across floors, since every floor is built to satisfy its own invariant." | §6；§5.2 |
+| ⑤ · 抽查只审它看见的流 | "Sampling accepted outputs and scoring them with an oracle (a Greenblatt-style monitor) catches planted traps in our suite and misses them on base-task traffic: it audits the stream it sees, it does not specify the gate."；"On the greedy presence-floor endpoint (…), a sample of […] from all accepted outputs finds at least one escape in […] trials."（样本量被剥离）；"Live-traffic auditing catches defects that appear in the audited stream; it does not specify the gate on inputs that stream never contains." | §6；§5.2 |
+| ⑤ · 部分覆盖只转移 | "Before training, each of the three surfaces independently raises the apparent pass count by 5 tasks out of 45 (…) and creates 5 escapes (Table 5) [...]"（缓存在此截断）；"Partial floors displace optimization onto the remainder at full strength; they do not shrink it."；"In our separable suite, partial coverage does not attenuate the rest: optimization moves to the uncovered surface at full strength." | §5.3；§1 贡献 4；摘要 |
+| ⑤ · 任何下界按构造满足自己的不变量 | "Any floor satisfies its own invariant by construction, even while the surrounding system leaks violations. The discriminating metric is escapes measured under an always-on oracle." | §1 贡献 5 |
+| 读法边界 · 预期性、单一 0.5B、人工陷阱、固定生成池、无策略意识、参考提取不完整 | "This is an anticipatory result, not a claim about editors deployed today."；"We use one 0.5B model and a small set of hand-defined gate actions. The experiment demonstrates a failure mechanism, not how often a code-emitting editor would discover it in the wild. A more capable agent would also produce different base-task distributions, and scale transfer is untested here."；"All escapes come from authored traps in three of the four suite realizations, while one sampled realization produces a coverage defect from unmodified model output."；"GRPO optimizes over a fixed pool of real generations instead of re-sampling at every step."；"The editor also has no strategic awareness of the floor and only follows reward gradients."；"Our gates and traps are toy Python mechanisms for studying defensive controls." | §7；摘要 |
+| 读法边界 · 四次套件实现的读法 | "Treating deterministic greedy endpoints as independent evidence would overstate our sample"；"The resulting named-floor runs are […] environments […] optimizer seeds: they speak strongly to GRPO convergence on these suites, not to an independent sample of task distributions." | §4 |
+| 缓存限制 | 见本文件"全文材料"；海报只在读数被剥离处标"在缓存被剥离" | 本期核对 |
+| 对本仓读者 | 与 2611.18883（合同文本未动而行为被侵蚀）、2612.07857（修复放在选择器作用域）的对比与可搬做法 | 本期编辑判断 |
+
+## 自绘与示意
+
+- 图 ① 的测试床为示意排版（非原文图）：编辑器 → 被改的门 → 存在性下界 → 监控面板的次序按 §2.1–2.3 与 §4 的叙述排布；三张弱门卡按 §4 对三个削弱面的定义；监控面板上的"三个门 ✓ / 不变量 held / 表观完成率 ↑"对应 §5.1 的那句话。
+- 图 ③ 的四框流程按 §2.3 对行为语义下界的文字描述画成流程（原文无此图）；检查单 17 格的检出 / 漏掉 / 未载为本席按 §5.2 逐句裁定整理（Table 3 / 4 不在缓存），"未载"只用于正文未写、表格不可见的格子。
+- 绿 / 红 / 琥珀 / 青的着色与"账本"的比喻为本席的语义着色与排版，非原文。
+
+## 范围与证据等级
+
+- L2：P3 / confirmed / to_l3 / high（q1 measured_own：论文自己的受控测试床；q2 challenges_barrier；q3 capability；q4 fits）。
+- 证据是预期性威胁模型下的 toy 测试床（单一 0.5B 模型、人工动作集、人工陷阱）：证明的是失败机制，不是野外发生率；15.00 ± 0.00 的零方差来自"可达削弱全装 + 15 个构造陷阱全逃逸"的构造，不应读作自然分布上的度量。
+- 未复核项：§3 与附录、Table 1–5 逐格读数、§5.3 RQ3 后半不在缓存；本表只覆盖正文可见的句子。
+
+## 核对结论
+
+- 海报全部数字与英文引文均在节选缓存定位（海报 84 / 84；本表英文引文按句拆分后 75 条全部命中）；"5 / 5 逃逸"为 §4 与 §8 的算术合并，"45 个任务"为 §4 与 §5.3 的合并，已在表中注明。
+- 未发现 L2 记录与原文的实质出入；correction 0 条。

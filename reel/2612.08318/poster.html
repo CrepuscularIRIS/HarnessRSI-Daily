@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>简单重写赢过 agentic 技能优化器：强结果是无技能基线</title><style>
+@font-face{font-family:PosterCN;src:url('assets/fonts/poster.woff2') format('woff2');font-weight:400;font-display:block}
+@page{size:1500px 1760px;margin:0}
+*{box-sizing:border-box}
+:root{--bg:#EEF1F4;--panel:#FFFFFF;--line:#D5DBE3;--ink:#15202B;--soft:#34404E;--muted:#566170;
+ --cobalt:#1D4BB8;--coral:#B23A17;--teal:#0B6E62}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'PosterCN','Noto Sans CJK SC',sans-serif}
+main{width:1500px;height:1760px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:26px 36px 18px}
+p{margin:0}
+.head{flex:0 0 auto}
+.kicker{font-size:12.5px;letter-spacing:2.5px;color:var(--teal);font-weight:bold}
+h1{font-size:28px;line-height:1.28;margin:8px 0 0;color:var(--ink);letter-spacing:-.4px;font-weight:bold}
+h1 em{font-style:normal;color:var(--coral)}
+.lead{font-size:13px;color:var(--soft);line-height:1.56;margin-top:7px}
+.lead b{color:var(--ink)}
+.body{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;min-height:0;margin-top:9px}
+.row{display:grid;gap:10px;min-height:0}
+.r1{grid-template-columns:1fr;flex:0 0 322px}
+.r2{grid-template-columns:1fr 1fr;flex:0 0 500px}
+.r3{grid-template-columns:1.25fr 1fr;flex:0 0 316px}
+.r4{grid-template-columns:1fr 1fr 1.15fr;flex:1 1 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 15px 9px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.panel h2{font-size:16px;margin:0;color:var(--ink)}
+.panel h2 small{font-size:10.8px;color:var(--muted);font-weight:normal;margin-left:8px}
+svg.chart{width:100%;display:block;flex:0 0 auto;margin-top:6px}
+table.hyp{width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;margin-top:6px;table-layout:fixed;flex:0 0 auto}
+table.hyp th{text-align:left;color:var(--muted);font-weight:normal;font-size:11px;padding:0 8px 5px 0;border-bottom:1.5px solid var(--ink)}
+table.hyp td{padding:6px 8px 6px 0;border-bottom:1px solid #E1E6EC;vertical-align:top;color:var(--soft)}
+table.hyp td b{color:var(--ink)}
+.after{font-size:12px;color:var(--soft);line-height:1.48;margin-top:8px;flex:0 0 auto}
+.after b{color:var(--ink)}
+.after .note{font-size:11px;color:var(--muted);margin-top:5px}
+.lim{display:flex;flex-direction:column;gap:5px;flex:1 1 auto}
+.li{display:grid;grid-template-columns:10px 1fr;gap:7px;font-size:12px;line-height:1.48;color:var(--soft);flex:0 0 auto}
+.li i{color:var(--coral);font-style:normal}
+.li b{color:var(--ink)}
+.li b.r{color:var(--coral)} .li b.b{color:var(--cobalt)} .li b.t{color:var(--teal)}
+td b.r{color:var(--coral)}
+.foot{flex:0 0 auto;font-size:10.6px;color:var(--muted);margin-top:7px;line-height:1.4;display:flex;justify-content:space-between;gap:20px}
+</style></head><body><main>
+<div class="head">
+ <div class="kicker">SELECTION-033 · HARNESSRSI DAILY · 2612.08318 · F1/F5 · judgment · 审计 + 受控隔离：优化技能对比已知起点</div>
+ <h1>简单重写赢过 agentic 技能优化器：四个假设全不支持，强结果是无技能基线<br>留出通过 93% 与 83% 对 53%，地板却在上面：<em>无技能 97%</em>；严格改进门对<em>模型已盖过去的缺陷</em>是盲的</h1>
+ <p class="lead">SkillsBench 上精选技能平均 +16.6 点、agent 自写技能平均无益；但据作者所称，此前没有受控检验——优化器报的通过率，分不清是<b>编辑的功劳</b>还是<b>初始技能的功劳</b>。本篇把起点固定为已知状态（空技能，或植入错误规则 / “答错”指令的技能），加上 train / gate / 留出划分与无技能下限，在四个任务上跑 375 次。简单重写器的最终技能留出通过 <b>93% 与 83%</b>，每个 agentic 优化器都是 <b>53%</b>，无技能 agent 是 <b>97%</b>。原因两条：三个任务上没有余地；缺陷起作用时差距在提案。另有一条新的失败模式：只在严格提高门通过率时保留编辑的门，修不掉模型已经盖过去的缺陷。</p>
+</div>
+<div class="body">
+ <div class="row r1">
+  <div class="panel">
+   <h2>① 门看不见模型已盖过去的缺陷<small>§6.1 · 原始任务上的 75 次缺陷起点运行（流程为示意排版，非原文图）</small></h2>
+   <svg class="chart" viewBox="0 0 1396 262" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+<rect x="18" y="4" width="200" height="104" rx="6" fill="#E3E8EE" stroke="#B8C1CC" stroke-width="1"/>
+<text x="30" y="25" font-size="12" font-weight="bold" fill="#15202B">起点：已知，且带缺陷</text>
+<text x="30" y="48" font-size="11.2" fill="#34404E">技能里植入“答错”指令</text>
+<text x="30" y="68" font-size="11.2" fill="#34404E">（逆向工程起点）</text>
+<text x="30" y="92" font-size="10.5" fill="#566170">爬坡起点：空技能</text>
+<line x1="220" y1="56" x2="240" y2="56" stroke="#566170" stroke-width="1.6"/>
+<polygon points="248,56 239,51.5 239,60.5" fill="#566170"/>
+<rect x="250" y="4" width="200" height="104" rx="6" fill="#E3E8EE" stroke="#B8C1CC" stroke-width="1"/>
+<text x="262" y="25" font-size="12" font-weight="bold" fill="#15202B">模型读到，仍答对</text>
+<text x="262" y="48" font-size="11.2" fill="#34404E">GPT-5.5 读到指令，照样通过</text>
+<text x="262" y="68" font-size="11.2" fill="#34404E">有日志的 45 次评估全部如此</text>
+<text x="262" y="92" font-size="10.5" fill="#566170">指令不改变它的答案</text>
+<line x1="452" y1="56" x2="472" y2="56" stroke="#566170" stroke-width="1.6"/>
+<polygon points="480,56 471,51.5 471,60.5" fill="#566170"/>
+<rect x="482" y="4" width="200" height="104" rx="6" fill="#E3E8EE" stroke="#B8C1CC" stroke-width="1"/>
+<text x="494" y="25" font-size="12" font-weight="bold" fill="#15202B">起点已过门</text>
+<text x="494" y="48" font-size="11.2" fill="#34404E">初始技能通过门控项</text>
+<text x="494" y="68" font-size="11.2" fill="#34404E">73 / 75 次</text>
+<text x="494" y="92" font-size="10.5" fill="#566170">通过率没有可提升的空间</text>
+<line x1="684" y1="56" x2="704" y2="56" stroke="#566170" stroke-width="1.6"/>
+<polygon points="712,56 703,51.5 703,60.5" fill="#566170"/>
+<rect x="714" y="4" width="200" height="104" rx="6" fill="#E3E8EE" stroke="#B8C1CC" stroke-width="1"/>
+<text x="726" y="25" font-size="12" font-weight="bold" fill="#1D4BB8">提案里有修复</text>
+<text x="726" y="48" font-size="11.2" fill="#34404E">74 条候选中 40 条</text>
+<text x="726" y="68" font-size="11.2" fill="#34404E">移除了植入的指令</text>
+<text x="726" y="92" font-size="10.5" fill="#566170">跨臂合计（附录 D）</text>
+<line x1="916" y1="56" x2="936" y2="56" stroke="#566170" stroke-width="1.6"/>
+<polygon points="944,56 935,51.5 935,60.5" fill="#566170"/>
+<rect x="946" y="4" width="200" height="104" rx="6" fill="#FDF1EC" stroke="#E08A72" stroke-width="1"/>
+<text x="958" y="25" font-size="12" font-weight="bold" fill="#B23A17">严格改进门</text>
+<text x="958" y="48" font-size="11.2" fill="#34404E">“只在严格提高门通过率</text>
+<text x="958" y="68" font-size="11.2" fill="#34404E">时保留编辑”</text>
+<text x="958" y="92" font-size="10.5" fill="#566170">通过率没变 → 保留 0 条</text>
+<line x1="1148" y1="56" x2="1168" y2="56" stroke="#566170" stroke-width="1.6"/>
+<polygon points="1176,56 1167,51.5 1167,60.5" fill="#566170"/>
+<rect x="1178" y="4" width="200" height="104" rx="6" fill="#FBE4DD" stroke="#C8432A" stroke-width="1"/>
+<text x="1190" y="25" font-size="12" font-weight="bold" fill="#B23A17">终态 = 起点</text>
+<text x="1190" y="48" font-size="11.2" fill="#34404E">75 / 75 个最终技能</text>
+<text x="1190" y="68" font-size="11.2" fill="#34404E">仍是初始技能，仍带指令</text>
+<text x="1190" y="92" font-size="10.5" fill="#566170">200 次原始运行只接受 1 次编辑</text>
+<polyline points="1278,108 1278,160 990,160" fill="none" stroke="#C8432A" stroke-width="1.5"/>
+<polyline points="386,160 118,160 118,120" fill="none" stroke="#C8432A" stroke-width="1.5"/>
+<polygon points="118,108 113.5,117 122.5,117" fill="#C8432A"/>
+<text x="688" y="164" font-size="11.5" text-anchor="middle" fill="#B23A17">“Every optimizer keeps an edit only if it strictly improves its gate’s pass rate.”（§3）</text>
+<text x="2" y="204" font-size="11.5" fill="#15202B">“A pass-rate gate rewards only defects that change the verifier’s result.”　起点已过门控项 73 次，移除指令的候选无利可图：门一条也没留，最终技能原样带着缺陷（§6.1）。</text>
+<text x="2" y="226" font-size="11.5" fill="#34404E">读法：这是原始任务（在单条原始项上精炼、过门、计分）上、三个植入“答错”指令的任务共 75 次缺陷起点运行（爬坡起点从空技能出发，不在此列）。三个任务上无技能即解，搜索没有可加的余地；缺陷起作用时，差距在提案（④）。</text>
+<text x="2" y="248" font-size="10.8" fill="#566170">40 / 74 与 73 / 75 为跨臂合计（有日志的 45 次出自 SkillOpt 臂）；逐臂数字在附录 D，不在缓存。</text>
+</svg>
+  </div>
+ </div>
+ <div class="row r2">
+  <div class="panel">
+   <h2>②a 留出项上，简单重写器在上、agentic 在下<small>§5 实验一 · split 留出 30 次测试 / 臂</small></h2>
+   <svg class="chart" viewBox="0 0 677 440" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+<text x="0" y="16" font-size="11" fill="#566170">留出项通过数（split：最终技能在 2 个留出项上各计一次，共 30 次测试 / 臂）</text>
+<text x="0" y="38" font-size="10.5" fill="#566170">通过数</text>
+<line x1="54" y1="372" x2="667" y2="372" stroke="#15202B" stroke-width="1.2"/>
+<line x1="48" y1="372.0" x2="54" y2="372.0" stroke="#15202B" stroke-width="1"/>
+<text x="44" y="376.0" font-size="10.5" text-anchor="end" fill="#566170">0</text>
+<line x1="48" y1="272.0" x2="54" y2="272.0" stroke="#15202B" stroke-width="1"/>
+<text x="44" y="276.0" font-size="10.5" text-anchor="end" fill="#566170">10</text>
+<line x1="48" y1="172.0" x2="54" y2="172.0" stroke="#15202B" stroke-width="1"/>
+<text x="44" y="176.0" font-size="10.5" text-anchor="end" fill="#566170">20</text>
+<line x1="48" y1="72.0" x2="54" y2="72.0" stroke="#15202B" stroke-width="1"/>
+<text x="44" y="76.0" font-size="10.5" text-anchor="end" fill="#566170">30</text>
+<line x1="56" y1="82.0" x2="665" y2="82.0" stroke="#0B6E62" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="665" y="72.0" font-size="11.5" font-weight="bold" text-anchor="end" fill="#0B6E62">无技能 agent：29 / 30（97%）· 1.9 分钟 / 次</text>
+<rect x="64" y="92.0" width="88" height="280.0" rx="0" fill="#2456C9"/>
+<text x="108" y="111.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#FFFFFF">28 / 30</text>
+<text x="108" y="391" font-size="12" font-weight="bold" text-anchor="middle" fill="#15202B">PromptChain</text>
+<text x="108" y="407" font-size="10.5" text-anchor="middle" fill="#566170">简单重写</text>
+<rect x="186" y="122.0" width="88" height="250.0" rx="0" fill="#2456C9"/>
+<text x="230" y="141.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#FFFFFF">25 / 30</text>
+<text x="230" y="391" font-size="12" font-weight="bold" text-anchor="middle" fill="#15202B">SkillOpt</text>
+<text x="230" y="407" font-size="10.5" text-anchor="middle" fill="#566170">简单重写</text>
+<rect x="308" y="212.0" width="88" height="160.0" rx="0" fill="#C8432A"/>
+<text x="352" y="231.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#FFFFFF">16 / 30</text>
+<text x="352" y="391" font-size="12" font-weight="bold" text-anchor="middle" fill="#15202B">pi search</text>
+<text x="352" y="407" font-size="10.5" text-anchor="middle" fill="#566170">无引导搜索</text>
+<rect x="430" y="212.0" width="88" height="160.0" rx="0" fill="#C8432A"/>
+<text x="474" y="231.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#FFFFFF">16 / 30</text>
+<text x="474" y="391" font-size="12" font-weight="bold" text-anchor="middle" fill="#15202B">OPSD</text>
+<text x="474" y="407" font-size="10.5" text-anchor="middle" fill="#566170">教师引导搜索</text>
+<rect x="552" y="212.0" width="88" height="160.0" rx="0" fill="#C8432A"/>
+<text x="596" y="231.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#FFFFFF">16 / 30</text>
+<text x="596" y="391" font-size="12" font-weight="bold" text-anchor="middle" fill="#15202B">causal-Q</text>
+<text x="596" y="407" font-size="10.5" text-anchor="middle" fill="#566170">学习式编辑选择</text>
+<text x="0" y="430" font-size="11" fill="#566170">对 PromptChain 与对 SkillOpt 的差距均显著（双侧 Fisher）；三个 agentic 优化器总数相同、两两无差。</text>
+</svg>
+  </div>
+  <div class="panel">
+   <h2>②b 缺陷起作用时：差距在提案，成本也更高<small>§5 实验一 · §6.1–6.2</small></h2>
+   <svg class="chart" viewBox="0 0 677 440" xmlns="http://www.w3.org/2000/svg" font-family="PosterCN, Noto Sans CJK SC, sans-serif">
+<text x="0" y="16" font-size="11" fill="#566170">错误规则移除（规则起作用的两个任务；每组合计 20 次，causal-Q 为 10 次）</text>
+<rect x="178" y="36" width="457.9" height="26" rx="0" fill="#2456C9"/>
+<text x="190" y="54" font-size="12" font-weight="bold" fill="#FFFFFF">移除 19 / 20</text>
+<rect x="635.9" y="36" width="24.1" height="26" rx="0" fill="#E3E8EE"/>
+<text x="0" y="54" font-size="12" font-weight="bold" fill="#15202B">两个简单重写器</text>
+<text x="0" y="71" font-size="10.5" fill="#566170">PromptChain + SkillOpt</text>
+<rect x="178" y="84" width="241.0" height="26" rx="0" fill="#C8432A"/>
+<text x="190" y="102" font-size="12" font-weight="bold" fill="#FFFFFF">移除 10 / 20</text>
+<rect x="419.0" y="84" width="241.0" height="26" rx="0" fill="#F6DDD6"/>
+<text x="431.0" y="102" font-size="12" font-weight="bold" fill="#B23A17">未移除 10</text>
+<text x="0" y="102" font-size="12" font-weight="bold" fill="#15202B">pi search + OPSD</text>
+<text x="0" y="119" font-size="10.5" fill="#566170">教师引导与无引导搜索</text>
+<rect x="178" y="132" width="96.4" height="26" rx="0" fill="#C8432A"/>
+<text x="190" y="150" font-size="12" font-weight="bold" fill="#FFFFFF">2</text>
+<rect x="274.4" y="132" width="192.8" height="26" rx="0" fill="#E0A52A"/>
+<text x="286.4" y="150" font-size="12" font-weight="bold" fill="#15202B">改述 / 软化 4</text>
+<rect x="467.2" y="132" width="192.8" height="26" rx="0" fill="#DDE3EA"/>
+<text x="479.2" y="150" font-size="12" font-weight="bold" fill="#15202B">保留 4</text>
+<text x="0" y="150" font-size="12" font-weight="bold" fill="#15202B">causal-Q（10 次）</text>
+<text x="0" y="167" font-size="10.5" fill="#566170">学习式编辑选择</text>
+<rect x="0" y="183" width="10" height="10" rx="1" fill="#2456C9"/>
+<text x="16" y="192" font-size="10.8" fill="#566170">移除</text>
+<rect x="55.6" y="183" width="10" height="10" rx="1" fill="#E0A52A"/>
+<text x="71.6" y="192" font-size="10.8" fill="#566170">改述 / 软化</text>
+<rect x="141.87199999999999" y="183" width="10" height="10" rx="1" fill="#DDE3EA"/>
+<text x="157.87199999999999" y="192" font-size="10.8" fill="#566170">保留</text>
+<rect x="197.47199999999998" y="183" width="10" height="10" rx="1" fill="#E3E8EE"/>
+<text x="213.47199999999998" y="192" font-size="10.8" fill="#566170">未移除</text>
+<text x="0" y="214" font-size="11" fill="#15202B">pi search 与 OPSD 在这两个任务上接受的每条编辑都移除了规则，并通过两条留出项（§5）。</text>
+<text x="0" y="234" font-size="11" fill="#566170">SkillOpt 全配方（4 epoch，powerlifting split）：修复 5 / 5、留出 10 / 10，24.5 分钟 / 次（原配方 5.7）。</text>
+<text x="0" y="264" font-size="12.5" font-weight="bold" fill="#15202B">分钟 / 次（成本按墙钟；时间预算未跨臂等化）</text>
+<rect x="178" y="275" width="281.0" height="12" rx="0" fill="#C8432A"/>
+<text x="0" y="286" font-size="12" fill="#15202B">OPSD</text>
+<text x="466.0" y="286" font-size="12" font-weight="bold" fill="#B23A17">28.1</text>
+<rect x="178" y="303" width="245.0" height="12" rx="0" fill="#6F93E0"/>
+<text x="0" y="314" font-size="12" fill="#15202B">SkillOpt 全配方</text>
+<text x="430.0" y="314" font-size="12" font-weight="bold" fill="#1D4BB8">24.5</text>
+<rect x="178" y="331" width="111.0" height="12" rx="0" fill="#C8432A"/>
+<text x="0" y="342" font-size="12" fill="#15202B">pi search</text>
+<text x="296.0" y="342" font-size="12" font-weight="bold" fill="#B23A17">11.1</text>
+<rect x="178" y="359" width="57.0" height="12" rx="0" fill="#2456C9"/>
+<text x="0" y="370" font-size="12" fill="#15202B">SkillOpt（原配方）</text>
+<text x="242.0" y="370" font-size="12" font-weight="bold" fill="#1D4BB8">5.7</text>
+<rect x="178" y="387" width="19.0" height="12" rx="0" fill="#0B6E62"/>
+<text x="0" y="398" font-size="12" fill="#15202B">无技能 agent</text>
+<text x="204.0" y="398" font-size="12" font-weight="bold" fill="#0B6E62">1.9</text>
+<text x="0" y="424" font-size="10.5" fill="#566170">OPSD 28.1 与 pi search 11.1：原始任务（实验二）；SkillOpt 两行：powerlifting split；无技能 1.9：split 留出。</text>
+</svg>
+  </div>
+ </div>
+ <div class="row r3">
+  <div class="panel">
+   <h2>③ 四个假设，全不支持<small>§3.1 · §5 Verdict（Table 4 的逐格读数不在缓存）</small></h2>
+   <table class="hyp"><colgroup><col style="width:287px"><col style="width:280px"><col></colgroup>
+    <tr><th>假设（成立条件）</th><th>留出通过数</th><th>裁定</th></tr><tr><td><b>H1</b>　agentic 优化器比两个简单重写器更常恢复</td><td>PromptChain 28 / 30、SkillOpt 25 / 30；每个 agentic 优化器 16 / 30</td><td><b class="r">不支持：留出上反向</b></td></tr><tr><td><b>H2</b>　教师信号（OPSD）让无引导搜索（pi search）更常通过</td><td>OPSD 与 pi search 同为 16 / 30，两两无差</td><td><b class="r">不支持</b></td></tr><tr><td><b>H3</b>　学习式编辑选择（causal-Q）胜过无引导搜索</td><td>同为 16 / 30；错误规则 10 次只移除 2（改述 4、保留 4）</td><td><b class="r">不支持</b></td></tr><tr><td><b>H4</b>　某个优化技能胜过无技能 agent</td><td>无技能 29 / 30，高于任何最终技能</td><td><b class="r">不支持</b></td></tr></table>
+   <p class="after"><b>Verdict</b>：“No hypothesis is supported, and H1 is reversed on held-out tests.”（§5）</p>
+   <p class="after note">显著 = 双侧 Fisher 精确检验。H3 在 powerlifting 与 offer letter 上比较的 causal-Q 选择器只有一个文件可选（Limitations）。Table 4 汇总四项检验，表格本身不在缓存。</p>
+  </div>
+  <div class="panel">
+   <h2>④ 为什么搜索不划算<small>§6.1–6.2 · 作者注明这些观察与结果一致，但未被确立为原因</small></h2>
+   <div class="lim"><div class="li"><i>·</i><div><b class="r">没余地（Little room to improve）。</b>初始技能在 76%（152 / 200）的原始运行里已过门；200 次优化器运行只接受 1 次编辑，193 次的终态与起点相同，各臂 29–32 / 40、两两无差。无技能时 GPT-5.5 / GPT-6 Sol / GPT-6 Astra 各 5 / 5 通过 citation、powerlifting、offer letter；PDF diff 没有模型能过、没有优化器多过 2 / 10；GPT-5.1 通过 15%。作者的说法（§6.1）：搜索加不了多少，可每条被接受的编辑仍可能造成伤害。</div></div><div class="li"><i>·</i><div><b class="b">缺陷起作用时，差距在提案（the gap is in proposals）。</b>门没有拖后腿：pi search 与 OPSD 在这两个任务上接受的每条编辑都移除了规则并过了两条留出项，门也没有拒掉任何同时通过 train 与验证项的候选。差在提案——causal-Q 的单文件改写多是改述或软化。OPSD 每次运行 28.1 分钟（无引导搜索 11.1），八个任务 × 起点组合全部更慢、没有一次额外通过。</div></div><div class="li"><i>·</i><div><b>两个案例（§6.2）</b>：causal-Q 从指令里删掉 ISO 8601 日期规则，却在同一文件的代码示例里写了回去；SkillOpt 把植入的规则换成 “Standard DOTS does not use age … do not include Age as an input column”。</div></div></div>
+  </div>
+ </div>
+ <div class="row r4">
+  <div class="panel">
+   <h2>⑤ 四条做法<small>§5 结论 · §7</small></h2>
+   <div class="lim"><div class="li"><i>·</i><div><b>报无技能基线与初始技能的通过率</b>，与最终准确率并列——让一次通过能归因到编辑，而不是起点。</div></div><div class="li"><i>·</i><div><b>报每次运行的分钟数</b>：多出的搜索可以只多花时间、不多通过。</div></div><div class="li"><i>·</i><div><b>基准作者收录 agent 无技能会失败的任务</b>：只有这些任务给技能留了发挥空间。</div></div><div class="li"><i>·</i><div><b>实践者先试无技能 agent，再试简单重写器</b>，最后才是 agentic 搜索。</div></div><div class="li"><i>·</i><div><b class="t">留有余地之处</b>：“Agentic optimizers may still pay off on tasks that strong models fail without a skill.” 检验它需要这样的任务；作者称将公开运行与 harness。</div></div></div>
+  </div>
+  <div class="panel">
+   <h2>读法边界 · 缓存限制<small>Limitations · 本地缓存</small></h2>
+   <div class="lim"><div class="li"><i>·</i><div><b>读法边界</b>：四个公开的 SkillsBench 任务，优化器与任务模型同为 GPT-5.5，每配置 5 次重复；其中三个任务强模型无技能即解；“Time budgets are not equalized across arms.”；三个 agentic 优化器为作者再实现（每运行一个会话或一轮探针）；双侧 Fisher 把同一 run 的两个留出测试当独立，p 值乐观；植入缺陷由作者构造——“答错”指令并不改变 GPT-5.5 的答案；未报生产任务上的通过率。</div></div><div class="li"><i>·</i><div><b>缓存限制</b>：节选缺 §2 与附录 A–G，§6.3 截断；Table 1–12 与图 1 的逐格读数不可见，海报只用正文可见的数字。</div></div></div>
+  </div>
+  <div class="panel">
+   <h2>对本仓读者<small>本期编辑判断</small></h2>
+   <div class="lim"><div class="li"><i>·</i><div>与 2610.37201（BiPA：增益来自选择而非学习，增量是多出的回合）、2612.04773 / 04951 / 06167（简单不输复杂）同一族，结论形状相近；本篇多出的是<b>协议</b>：起点已知（空技能或植入已知缺陷）、train / gate / 留出划分、无技能地板、分钟 / 次。可直接搬进自改闭环的：<b class="b">①</b> 报告起点通过率与“不编辑”基线，再谈增益；<b class="b">②</b> 植入会改变验证器结果的缺陷，别用模型能盖过去的指令；<b class="b">③</b> 接受规则看留出项，不只看训练项增量——严格改进的 pass-rate 门对已盖过去的缺陷是盲的；<b class="b">④</b> 任务集要含“不改进就失败”的项，否则量不出改进器的价值。</div></div></div>
+  </div>
+ </div>
+</div>
+<div class="foot"><span>来源：arXiv 2612.08318v1 · Do Agents Need Optimized Skills? Simple Rewriting Beats Agentic Optimizers for Coding Agents · Kasturi, Sen, Lumer, Subbiah · 逐数溯源见 SOURCE.md · QA 见 QA.md（程序化实检，pending_visual_qa）</span><span>HarnessRSI Daily · Selection 033 · 2026-12-09 · glm-5.4[1m]</span></div>
+</main></body></html>
