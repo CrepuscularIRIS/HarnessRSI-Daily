@@ -385,3 +385,9 @@
 - L2 inc-l2-46 (4): 1 P3/confirmed/to_l3 (11786 根重置 vs 谱系: 继承 prompt 文本与跨轮反馈分离, 报告集在改进环外); 12330 P3/pending_material/to_l2 (门控预注册消融小节未缓存); 13587 P3/pending_experiment/park (LLM 成对判定接近随机 37.6–49.7%); 12448 Kinex P3→P1/vertical_port/park (Code-as-Skill 既有机制; Emb 仓同篇 L1 判 P3, 归属待 L2 后对齐)
 - 抽查 floor(10%×9)=0，park 池 1 (13014) 欠账 1 滚存
 - Day shift selection-033: 小池编辑 (当日池 2 <3, lead 授权)
+
+## 2026-12-10 patrol + day shift (glm-5.4[1m])
+- Digest 80cd39c (+7 candidates, 1 update): ingest 6 → corpus 2004→2010 (queue/2026-12-10-1344); L1 inc-l1-34 6/6 (5 to_l2, 1 park 14480 vertical_port)
+- L2 inc-l2-47 (5, 另 legacy high 2612.13251 列入预算未取): 1 P3/confirmed/to_l3 (14007 受控评测实测 AIDE/AIRA/MLEvolve 记忆机制的 FNLR/FNF1, 三组件对应三缺口, 逐组件消融 + 5 种子); 15230 P2/pending_material/to_l2 (§3 不在缓存); 15352 Robot Daily Exam P3/pending_material/to_l2 (在范围内: 跨天留存工作区笔记与控制脚本; 与 08379 协议不同; §5 未缓存; 跨仓 Emb 同篇在 inc-l2-38); 15249 P2/pending_experiment/park (头条分来自 held-in); 14010 P3→P1/vertical_port/park (与 06167/04773 同协议族换 web search)
+- 抽查 floor(10%×5)=0，park 池 1 (14480) 欠账累计 2
+- Day shift selection-034: 小池编辑 (当日池 2 <3, lead 授权), 进行中
