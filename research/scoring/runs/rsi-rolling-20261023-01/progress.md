@@ -395,3 +395,7 @@
 ## 2026-12-11 patrol + day shift (glm-5.4[1m])
 - Day shift selection-035: 当日池 1 篇 (14007) <3, 跳过
 - Digest 1c1b825 (+12 candidates): ingest 11 → corpus 2010→2021 (queue/2026-12-11-1413); L1 inc-l1-35 11/11 (8 to_l2, 2 park 15513/16329, 1 OOS 17333 Mini-Frontier-Lab 被测对象是 agent 训练 LLM 的研发交付物); arXiv 429 并行入库重试 9 次失败 → 串行+长退避第 5 次通过
+- L2 inc-l2-48 (4): 2 P3/confirmed/to_l3 (16674 任务层诊断与修复受控隔离; 17171 ASSAY P2→P3 轨迹证据为本文自测); 16328 HarnessWeaver P3/pending_experiment/park (Model-only 只路由复现 +16.3/+25.3, Harness-only +1.15); 17023 RSIGames P3/pending_material/to_l2 (学习层独立增益 +0.86 CI 含零, +3.08 归执行者更换)
+- L2 inc-l2-49 (4): 16044 STextGrad → P0/prior_solved/exclude (TSGD-M Ding et al. 2506.00400 已对小批量文本梯度不稳定提出并验证动量修复, 本文自列为基线并称正交; **本 run 首条 P0, 单席提请复核"同条件"是否须含同一任务族, 否则退 P2 park 仍不进 L3**); 16865 FDABench2 P3/pending_material/to_l2 (§2 有受控经验条件评测 C0–C3, §4 结果未缓存; 若协议沿用先前持续学习基准应改 vertical_port); 15968 MEMO P2/pending_material/park (Q1 升 measured_own, 与 TSGD-M 同源风险未判 prior_solved——口径待 lead 定); 17004 RSIGames-Play P2→P1/local/park (学习层增益不可分离, 熔岩规则检验停在天花板)
+- 抽查 floor(10%×8)=0, park 池 2 (15513/16329), 欠账 1 累计 3
+- 本班 6 个子任务 09:45–12:17 运行中断无回执: L2 四批均未产出→原样重派; 日班两席半成品→接手席收尾
