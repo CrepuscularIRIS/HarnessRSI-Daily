@@ -394,3 +394,4 @@
 
 ## 2026-12-11 patrol + day shift (glm-5.4[1m])
 - Day shift selection-035: 当日池 1 篇 (14007) <3, 跳过
+- Digest 1c1b825 (+12 candidates): ingest 11 → corpus 2010→2021 (queue/2026-12-11-1413); L1 inc-l1-35 11/11 (8 to_l2, 2 park 15513/16329, 1 OOS 17333 Mini-Frontier-Lab 被测对象是 agent 训练 LLM 的研发交付物); arXiv 429 并行入库重试 9 次失败 → 串行+长退避第 5 次通过
