@@ -399,3 +399,7 @@
 - L2 inc-l2-49 (4): 16044 STextGrad → P0/prior_solved/exclude (TSGD-M Ding et al. 2506.00400 已对小批量文本梯度不稳定提出并验证动量修复, 本文自列为基线并称正交; **本 run 首条 P0, 单席提请复核"同条件"是否须含同一任务族, 否则退 P2 park 仍不进 L3**); 16865 FDABench2 P3/pending_material/to_l2 (§2 有受控经验条件评测 C0–C3, §4 结果未缓存; 若协议沿用先前持续学习基准应改 vertical_port); 15968 MEMO P2/pending_material/park (Q1 升 measured_own, 与 TSGD-M 同源风险未判 prior_solved——口径待 lead 定); 17004 RSIGames-Play P2→P1/local/park (学习层增益不可分离, 熔岩规则检验停在天花板)
 - 抽查 floor(10%×8)=0, park 池 2 (15513/16329), 欠账 1 累计 3
 - 本班 6 个子任务 09:45–12:17 运行中断无回执: L2 四批均未产出→原样重派; 日班两席半成品→接手席收尾
+
+## 2026-12-12 patrol + day shift (glm-5.4[1m])
+- Digest a99ae42 (+2 candidates, 均 GitHub-only 无 arXiv ID: SPREAD 技能自演化 PES 搜索、HarnessSUPER 代码优化器自改搜索策略的 90 次 cold start 试点; primary 为仓内 PDF)。按既有口径（2026-10-28 langchain design-agent 同类）不 ingest、不入 corpus、不进 L1/L2, 留 inbox 备查; inbox 另有 4 条同类 (IRIS-Harness 11-21、FlipScout 12-10、RedRSI-Serve 12-11 等) 待用户决定是否纳入非 arXiv 来源
+- 当日池 3 篇 (16674/17171/14007) → Day shift selection-035, 进行中
