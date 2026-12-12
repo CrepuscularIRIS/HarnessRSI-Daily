@@ -402,4 +402,4 @@
 
 ## 2026-12-12 patrol + day shift (glm-5.4[1m])
 - Digest a99ae42 (+2 candidates, 均 GitHub-only 无 arXiv ID: SPREAD 技能自演化 PES 搜索、HarnessSUPER 代码优化器自改搜索策略的 90 次 cold start 试点; primary 为仓内 PDF)。按既有口径（2026-10-28 langchain design-agent 同类）不 ingest、不入 corpus、不进 L1/L2, 留 inbox 备查; inbox 另有 4 条同类 (IRIS-Harness 11-21、FlipScout 12-10、RedRSI-Serve 12-11 等) 待用户决定是否纳入非 arXiv 来源
-- 当日池 3 篇 (16674/17171/14007) → Day shift selection-035, 进行中
+- 当日池 3 篇 (16674/17171/14007) → Day shift selection-035 (3205d05): 前席上下文耗尽中断、接手席收尾; 发布 16674、14007 (ready 96→98); 17171 ASSAY QA fail 0 发布——v2 版式与 032 期 2612.06756 同骨架被弃用, v3 余 1 条 29.5px 空带且重做额度已用, 失败稿留本地未跟踪
