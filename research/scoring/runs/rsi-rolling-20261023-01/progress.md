@@ -412,3 +412,5 @@
 - Digest 899dae5 (+12 candidates, 1 update): ingest 11 → corpus 2021→2032 (queue/2026-12-14-1344, 串行一次通过); L1 inc-l1-36 11/11 (7 to_l2, 4 park vertical_port: 19018 HarnessKG / 18668 Thinker-RSI / 41697 WB-RSI / 18323 ColorGUI)
 - 当日池 0 篇 → 日班跳过
 - L2 inc-l2-51 (3): 18215 RedRSI-RL P3/pending_material/park (§4.3 以 Full 对 w/o WF Evolve 分离工作流演化, 但数值在截断处之后; 补材料后若差值小应降 P2); 17451 RPOS P2/pending_material/park (86.97% token 节省仅对逐步代理, 无全序技能库执行器对照); 18192 CoGrow P2/pending_material/park (边界卡 B 类: Minecraft harness-only 52.8% 高于多数基线, Craftax/RoboCasa 增益经从零 PPO 实现)
+- L2 inc-l2-50 (4 + legacy 13251): 13251 P3/confirmed/to_l3 (宿主掩码=结构不变量, 严格包含手工 Arm 1b, 对其 +12.50pp CI [+2.08,+22.92] 隔离 LLM 按漂移证据重配确认深度; 正跨越半边单域须条件性附注); 13193 Robota-RSI P3/pending_material/to_l2 (骨干迁移对照只隔离骨干, 未隔离布局与预算; 跨仓 Emb 侧 P2/incremental 三条理由在头条数字上同样成立); 18769 RSI-Compass P3/pending_material/to_l2 (目标重置/冻结快照架构级成立, 无等算力无演化对照); 17463 DSA P3/pending_material/to_l2 (可分离模型假设作者自述不成立, 6.7% 为无量纲 modeled cost); 18043 RePract P2/pending_material/park (VLM 误判率只靠被引, 生成器更新未隔离)
+- 抽查 floor(10%×7)=0, park 池 4, 欠账累计 4; legacy high 13251 (12-10 起) 本班取用
