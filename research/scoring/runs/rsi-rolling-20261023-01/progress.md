@@ -407,3 +407,8 @@
 ## 2026-12-13 patrol + day shift (glm-5.4[1m])
 - Digest 93f4e20 (+1 candidate, GitHub-only 无 arXiv ID: "Can a Model Improve Its Own Tool Recovery?" 课程报告 PDF, DeepSeek-V4.1-Flash 改写工具 harness 的恢复决策函数; arXiv 检索无命中)。按既有口径不 ingest、不入 corpus、不进 L1/L2, 留 inbox 备查; inbox 累计 7 条无 arXiv 号候选待用户决定是否纳入非 arXiv 来源
 - 当日池 0 篇 (16674/14007 已发布, 17171 QA fail 留本地) → 日班跳过
+
+## 2026-12-14 patrol + day shift (glm-5.4[1m])
+- Digest 899dae5 (+12 candidates, 1 update): ingest 11 → corpus 2021→2032 (queue/2026-12-14-1344, 串行一次通过); L1 inc-l1-36 11/11 (7 to_l2, 4 park vertical_port: 19018 HarnessKG / 18668 Thinker-RSI / 41697 WB-RSI / 18323 ColorGUI)
+- 当日池 0 篇 → 日班跳过
+- L2 inc-l2-51 (3): 18215 RedRSI-RL P3/pending_material/park (§4.3 以 Full 对 w/o WF Evolve 分离工作流演化, 但数值在截断处之后; 补材料后若差值小应降 P2); 17451 RPOS P2/pending_material/park (86.97% token 节省仅对逐步代理, 无全序技能库执行器对照); 18192 CoGrow P2/pending_material/park (边界卡 B 类: Minecraft harness-only 52.8% 高于多数基线, Craftax/RoboCasa 增益经从零 PPO 实现)
