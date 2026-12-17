@@ -414,3 +414,8 @@
 - L2 inc-l2-51 (3): 18215 RedRSI-RL P3/pending_material/park (§4.3 以 Full 对 w/o WF Evolve 分离工作流演化, 但数值在截断处之后; 补材料后若差值小应降 P2); 17451 RPOS P2/pending_material/park (86.97% token 节省仅对逐步代理, 无全序技能库执行器对照); 18192 CoGrow P2/pending_material/park (边界卡 B 类: Minecraft harness-only 52.8% 高于多数基线, Craftax/RoboCasa 增益经从零 PPO 实现)
 - L2 inc-l2-50 (4 + legacy 13251): 13251 P3/confirmed/to_l3 (宿主掩码=结构不变量, 严格包含手工 Arm 1b, 对其 +12.50pp CI [+2.08,+22.92] 隔离 LLM 按漂移证据重配确认深度; 正跨越半边单域须条件性附注); 13193 Robota-RSI P3/pending_material/to_l2 (骨干迁移对照只隔离骨干, 未隔离布局与预算; 跨仓 Emb 侧 P2/incremental 三条理由在头条数字上同样成立); 18769 RSI-Compass P3/pending_material/to_l2 (目标重置/冻结快照架构级成立, 无等算力无演化对照); 17463 DSA P3/pending_material/to_l2 (可分离模型假设作者自述不成立, 6.7% 为无量纲 modeled cost); 18043 RePract P2/pending_material/park (VLM 误判率只靠被引, 生成器更新未隔离)
 - 抽查 floor(10%×7)=0, park 池 4, 欠账累计 4; legacy high 13251 (12-10 起) 本班取用
+
+## 2026-12-15 → 12-17 outage + recovery (glm-5.4[1m])
+- 12-15 06:17 ET 会话 native compaction 后 run_code 工具丢失; 12-15 06:17 → 12-17 06:17 共 12 班巡检 + 2 班日班无法执行 (只读 posix 仅限仓内, 三仓 fetch/差分/派发/推送均不可用); 期间未做任何写操作
+- 12-17 08:45 经 REA capture_process_scenario (以当前用户权限执行命令) 恢复: 三仓 ff 拉齐, 差分 fresh 29 (12-15~17 collect 积压)
+- 入库 +29 → corpus 2032→2061 (queue/2026-12-17-1352, systemd-run 串行 rc=0); L1 材料已切 inc-l1-37 (29: abstract_intro 28 / abstract 1); **L1/L2 提取待子代理能力恢复** (无法派 Subagent); 12-15/12-16 日班空过; 12-17 日班跳过 (池 1 篇 13251)
