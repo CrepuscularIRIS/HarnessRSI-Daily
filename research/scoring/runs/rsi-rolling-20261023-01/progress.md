@@ -419,3 +419,7 @@
 - 12-15 06:17 ET 会话 native compaction 后 run_code 工具丢失; 12-15 06:17 → 12-17 06:17 共 12 班巡检 + 2 班日班无法执行 (只读 posix 仅限仓内, 三仓 fetch/差分/派发/推送均不可用); 期间未做任何写操作
 - 12-17 08:45 经 REA capture_process_scenario (以当前用户权限执行命令) 恢复: 三仓 ff 拉齐, 差分 fresh 29 (12-15~17 collect 积压)
 - 入库 +29 → corpus 2032→2061 (queue/2026-12-17-1352, systemd-run 串行 rc=0); L1 材料已切 inc-l1-37 (29: abstract_intro 28 / abstract 1); **L1/L2 提取待子代理能力恢复** (无法派 Subagent); 12-15/12-16 日班空过; 12-17 日班跳过 (池 1 篇 13251)
+
+## 2026-12-18 patrol + day shift (glm-5.4[1m])
+- Digest fd1e809 (+9 candidates, 4 updates): ingest 9 → corpus 2061→2070; L1 材料已切 inc-l1-38 (9); L1 提取待子代理能力恢复
+- 当日池 1 篇 (13251) <3 → 日班跳过
