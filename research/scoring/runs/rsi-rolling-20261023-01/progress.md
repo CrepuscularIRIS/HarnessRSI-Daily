@@ -435,3 +435,6 @@
 
 ## 2026-12-22 day shift (glm-5.4[1m])
 - 无新 collect; 三仓当日池均 0 (12-14 批全部滑出 7 天窗口) → 日班跳过; L1 积压 38 篇待子代理
+
+## 2026-12-23 day shift + patrol (glm-5.4[1m])
+- Digest 11434a8 (+12 candidates): ingest 12 → corpus 2070→2082; L1 材料已切 inc-l1-39 (12); 当日池 0 → 日班跳过; L1 积压 50 篇待子代理 (subagent/bash 绑定仍缺)
