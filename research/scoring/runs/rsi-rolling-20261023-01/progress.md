@@ -462,3 +462,6 @@
 
 ## 2026-12-31 day shift + patrol (glm-5.4[1m])
 - Digest afa7a46 (+11 candidates, 1 update): ingest 10 → corpus 2123→2133; L1 材料已切 inc-l1-45 (10); 当日池 0 → 日班跳过; L1 积压 101 篇待子代理 (subagent/bash 绑定自 12-15 缺失, 第 17 天)
+
+## 2027-01-01 day shift + patrol (glm-5.4[1m])
+- Digest fd4715c (+12 candidates): ingest 10 → corpus 2133→2143; L1 材料已切 inc-l1-46 (10); 当日池 0 → 日班跳过; L1 积压 111 篇待子代理 (subagent/bash 绑定自 12-15 缺失, 第 18 天)
